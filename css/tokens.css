@@ -1,42 +1,50 @@
-/* 设计变量。数值来自 docs/DESIGN.md，改这里之前先改文档。 */
+/* 设计变量。数值来自 docs/DESIGN.md，改这里之前先改文档。
+   颜色用 light-dark(浅色, 深色)：跟随系统时由 color-scheme 决定，设置里强制浅色 / 深色时改 <html data-appearance>。 */
+
+:root { color-scheme: light dark; }
+[data-appearance="light"] { color-scheme: light; }
+[data-appearance="dark"] { color-scheme: dark; }
 
 :root {
-  color-scheme: light dark;
-
-  --bg: #F5F5F8;
-  --card: #FFFFFF;
-  --sheet: #F2F2F6;
-  --key: #FFFFFF;
-  --label: #000000;
-  --label-2: #6C6C70;
-  --label-3: rgba(60, 60, 67, .35);
-  --sep: rgba(60, 60, 67, .14);
-  --fill: rgba(120, 120, 128, .13);
-  --grabber: rgba(60, 60, 67, .3);
-  --income: #1F7A61;
-  --danger: #D70015;
+  --bg: light-dark(#F5F5F8, #000000);
+  --card: light-dark(#FFFFFF, #1C1C1E);
+  --sheet: light-dark(#F2F2F6, #1C1C1E);
+  --key: light-dark(#FFFFFF, #2C2C2E);
+  --label: light-dark(#000000, #FFFFFF);
+  --label-2: light-dark(#6C6C70, #AEAEB2);
+  --label-3: light-dark(rgba(60, 60, 67, .35), rgba(235, 235, 245, .35));
+  --sep: light-dark(rgba(60, 60, 67, .14), rgba(84, 84, 88, .6));
+  --fill: light-dark(rgba(120, 120, 128, .13), rgba(120, 120, 128, .3));
+  --grabber: light-dark(rgba(60, 60, 67, .3), rgba(235, 235, 245, .3));
+  --income: light-dark(#1F7A61, #4CC79F);
+  --danger: light-dark(#D70015, #FF6961);
   --swipe-edit: #6C6C70;
   --dim: rgba(0, 0, 0, .28);
 
-  --glass: rgba(250, 250, 252, .76);
-  --glass-edge: rgba(0, 0, 0, .1);
-  --glass-hi: rgba(255, 255, 255, .95);
+  --glass: light-dark(rgba(250, 250, 252, .76), rgba(44, 44, 48, .72));
+  --glass-edge: light-dark(rgba(0, 0, 0, .1), rgba(0, 0, 0, .6));
+  --glass-hi: light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .22));
 
   /* 主题色：默认鸢尾蓝。--accent 用于填充，--accent-text 用于文字（保证对比度） */
   --accent: #6266C8;
   --on-accent: #FFFFFF;
   --shadow: 0, 0, 0;
-  --accent-text: #6266C8;
+  --accent-text: light-dark(#6266C8, #A9ABE1);
   --accent-rgb: 98, 102, 200;
 
-  /* 分类色：--hue-* 是 RGB 三元组，配合 --tint-alpha 做浅底；--ink-* 是图标描边色 */
-  --tint-alpha: .16;
-  --hue-apricot: 201, 138, 94;   --ink-apricot: #9A5F37;
-  --hue-wheat: 184, 154, 92;     --ink-wheat: #7A6230;
-  --hue-mist: 98, 128, 168;      --ink-mist: #47658C;
-  --hue-sage: 110, 154, 130;     --ink-sage: #4A7560;
-  --hue-rose: 185, 122, 134;     --ink-rose: #8E5361;
-  --hue-graphite: 110, 113, 120; --ink-graphite: #50535A;
+  /* 分类色：--tint-* 是图标浅底（浅色 16%，深色 24%），--ink-* 是图标描边色 */
+  --tint-apricot: light-dark(rgba(201, 138, 94, .16), rgba(201, 138, 94, .24));
+  --tint-wheat: light-dark(rgba(184, 154, 92, .16), rgba(184, 154, 92, .24));
+  --tint-mist: light-dark(rgba(98, 128, 168, .16), rgba(98, 128, 168, .24));
+  --tint-sage: light-dark(rgba(110, 154, 130, .16), rgba(110, 154, 130, .24));
+  --tint-rose: light-dark(rgba(185, 122, 134, .16), rgba(185, 122, 134, .24));
+  --tint-graphite: light-dark(rgba(110, 113, 120, .16), rgba(110, 113, 120, .24));
+  --ink-apricot: light-dark(#9A5F37, #E3AE88);
+  --ink-wheat: light-dark(#7A6230, #DCC48E);
+  --ink-mist: light-dark(#47658C, #9DB6D6);
+  --ink-sage: light-dark(#4A7560, #9DC7AF);
+  --ink-rose: light-dark(#8E5361, #DDA6B1);
+  --ink-graphite: light-dark(#50535A, #B4B7BE);
 
   --radius-card: 26px;
   --radius-group: 22px;
@@ -50,46 +58,8 @@
   --ease: cubic-bezier(.32, .72, 0, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --card: #1C1C1E;
-    --sheet: #1C1C1E;
-    --key: #2C2C2E;
-    --label: #FFFFFF;
-    --label-2: #AEAEB2;
-    --label-3: rgba(235, 235, 245, .35);
-    --sep: rgba(84, 84, 88, .6);
-    --fill: rgba(120, 120, 128, .3);
-    --grabber: rgba(235, 235, 245, .3);
-    --income: #4CC79F;
-    --danger: #FF6961;
-
-    --glass: rgba(44, 44, 48, .72);
-    --glass-edge: rgba(0, 0, 0, .6);
-    --glass-hi: rgba(255, 255, 255, .22);
-
-    --accent-text: #A9ABE1;
-
-    --tint-alpha: .24;
-    --ink-apricot: #E3AE88;
-    --ink-wheat: #DCC48E;
-    --ink-mist: #9DB6D6;
-    --ink-sage: #9DC7AF;
-    --ink-rose: #DDA6B1;
-    --ink-graphite: #B4B7BE;
-  }
-}
-
 /* 其余四个主题色，加在 <html data-theme="..."> 上 */
-[data-theme="graphite"] { --accent: #5B5F66; --accent-text: #5B5F66; --accent-rgb: 91, 95, 102; }
-[data-theme="apricot"]  { --accent: #BF7F52; --accent-text: #9A5F37; --accent-rgb: 191, 127, 82; }
-[data-theme="sage"]     { --accent: #5E8C74; --accent-text: #4A7560; --accent-rgb: 94, 140, 116; }
-[data-theme="rose"]     { --accent: #B06F7D; --accent-text: #8E5361; --accent-rgb: 176, 111, 125; }
-
-@media (prefers-color-scheme: dark) {
-  [data-theme="graphite"] { --accent-text: #A5A7AB; }
-  [data-theme="apricot"]  { --accent-text: #DCB9A0; }
-  [data-theme="sage"]     { --accent-text: #A6C0B3; }
-  [data-theme="rose"]     { --accent-text: #D4B0B8; }
-}
+[data-theme="graphite"] { --accent: #5B5F66; --accent-text: light-dark(#5B5F66, #A5A7AB); --accent-rgb: 91, 95, 102; }
+[data-theme="apricot"]  { --accent: #BF7F52; --accent-text: light-dark(#9A5F37, #DCB9A0); --accent-rgb: 191, 127, 82; }
+[data-theme="sage"]     { --accent: #5E8C74; --accent-text: light-dark(#4A7560, #A6C0B3); --accent-rgb: 94, 140, 116; }
+[data-theme="rose"]     { --accent: #B06F7D; --accent-text: light-dark(#8E5361, #D4B0B8); --accent-rgb: 176, 111, 125; }

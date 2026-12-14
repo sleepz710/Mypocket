@@ -1,4 +1,4 @@
-import { data, load } from './store.js';
+import { data, load, onChange } from './store.js';
 import { icon } from './icons.js';
 import { haptic } from './haptic.js';
 import { openEntry } from './entry.js';
@@ -6,10 +6,15 @@ import { renderTemplates } from './templates.js';
 import { mountDetails } from './details.js';
 import { mountStats } from './stats.js';
 import { setPrivacy } from './privacy.js';
+import { applyAppearance } from './appearance.js';
+import { mountSettings } from './settings.js';
+import { openBudget } from './budget-editor.js';
+import { openCategories } from './category-editor.js';
 
 await load();
 setPrivacy(data.settings.hideAmountsOnLaunch);
-document.documentElement.dataset.theme = data.settings.theme;
+applyAppearance();
+onChange(applyAppearance);
 
 const pages = [['details', '明细', 2.2], ['stats', '统计', 2.8], ['settings', '设置']];
 const app = document.querySelector('#app');
@@ -38,14 +43,15 @@ function selectPage(id) {
 const renderStats = mountStats(document.querySelector('#stats'));
 selectPage('details');
 mountDetails(document.querySelector('#details'));
+mountSettings(document.querySelector('#settings'));
 nav.onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
   haptic();
   selectPage(button.value);
 };
-document.addEventListener('editcategories', () => selectPage('settings'));
-document.addEventListener('editbudget', () => selectPage('settings'));
+document.addEventListener('editcategories', event => openCategories(event.detail));
+document.addEventListener('editbudget', openBudget);
 
 const plus = document.querySelector('.plus');
 const layer = document.querySelector('.menu-layer');

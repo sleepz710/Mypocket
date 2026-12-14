@@ -1,0 +1,70 @@
+.settings { display: flex; flex-direction: column; gap: 18px; }
+.settings section { display: flex; flex-direction: column; gap: 6px; }
+.settings h2 { margin: 0; padding: 0 20px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--label-2); }
+.settings p, .form-note { margin: 0; padding: 0 20px; font-size: 13px; line-height: 18px; color: var(--label-2); }
+
+.setting-group, .edit-list, .form-group { background: var(--card); border-radius: var(--radius-card); overflow: hidden; }
+.setting-row { display: flex; align-items: center; gap: 12px; height: 52px; padding-left: 16px; font-size: 17px; cursor: pointer; }
+.setting-tile { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #FFFFFF; }
+.setting-main {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 16px;
+  border-bottom: .5px solid var(--sep);
+}
+.setting-row:last-child .setting-main { border-bottom: 0; }
+.setting-label { flex: 1; white-space: nowrap; }
+.setting-value { color: var(--label-2); white-space: nowrap; }
+.setting-main > svg { flex: none; color: var(--label-3); }
+
+.switch { flex: none; display: flex; width: 58px; height: 30px; padding: 2px; border-radius: 15px; background: var(--fill); transition: background-color .2s; }
+.switch span { width: 36px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); transition: transform .3s var(--ease); }
+.switch[aria-checked="true"] { background: var(--income); }
+.switch[aria-checked="true"] span { transform: translateX(18px); }
+
+.swatches { display: flex; gap: 10px; }
+.swatches button { position: relative; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch); }
+.swatches button::after { content: ''; position: absolute; inset: -11px -5px; }
+.swatches [aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--swatch); }
+
+.clear-data { height: 52px; border-radius: var(--radius-card); background: var(--card); font-size: 17px; color: var(--danger); }
+.settings .version { text-align: center; }
+
+/* 设置里打开的编辑 Sheet */
+.editor { display: flex; flex-direction: column; gap: 14px; padding-top: 23px; }
+.editor header { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.editor header .glass { display: grid; place-items: center; height: 44px; border-radius: 50%; }
+.editor h2 { margin: 0; text-align: center; font-size: 17px; font-weight: 600; }
+.editor-body { display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
+.editor .edit-list, .editor .form-group { background: var(--key); }
+
+.edit-row { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding-left: 16px; background: inherit; transition: transform .25s var(--ease); }
+.edit-row + .edit-row::before { content: ''; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid var(--sep); }
+.edit-row.dragging { z-index: 1; transition: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
+.edit-tile { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; }
+.edit-name { flex: 1; min-width: 0; display: flex; gap: 8px; align-self: stretch; align-items: center; text-align: left; font-size: 17px; }
+.edit-name .num { margin-left: auto; color: var(--label-2); }
+.handle { flex: none; display: grid; place-items: center; width: 52px; height: 52px; color: var(--label-3); touch-action: none; cursor: grab; }
+
+.form-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; font-size: 17px; }
+.form-row + .form-row::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--sep); }
+.form-row input, .form-row select { flex: 1; min-width: 0; height: 44px; border: 0; background: none; color: var(--label); font-size: 17px; text-align: right; }
+.form-row input:focus, .form-row select:focus { outline: none; }
+.form-row input::placeholder { color: var(--label-3); }
+.form-title { margin: 4px 0 -6px; padding: 0 20px; font-size: 13px; font-weight: 500; color: var(--label-2); }
+
+.icon-grid, .hue-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 0 4px; }
+.icon-grid button { display: grid; place-items: center; height: 48px; border-radius: 15px; background: var(--key); color: var(--label-2); }
+.icon-grid [aria-pressed="true"] { background: var(--pick-bg); color: var(--pick-ink); box-shadow: inset 0 0 0 1.5px var(--pick-ink); }
+.hue-grid button { justify-self: center; width: 32px; height: 32px; border-radius: 50%; background: var(--swatch); }
+.hue-grid [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--swatch); }
+
+.primary { height: 50px; border-radius: 25px; background: var(--accent); color: #FFFFFF; font-size: 17px; font-weight: 600; }
+.danger-button { height: 50px; border-radius: 25px; background: var(--key); color: var(--danger); font-size: 17px; }
+
+.pick-menu button { display: flex; align-items: center; justify-content: space-between; }
+.pick-menu svg { color: var(--accent-text); }

@@ -61,7 +61,7 @@ function recordRow(record, category) {
     </button>`;
   row.dataset.id = record.id;
   const tile = row.querySelector('.record-icon');
-  tile.style.background = `rgba(var(--hue-${category.hue}), var(--tint-alpha))`;
+  tile.style.background = `var(--tint-${category.hue})`;
   tile.style.color = `var(--ink-${category.hue})`;
   const [title, meta] = row.querySelector('.record-text').children;
   title.textContent = note || category.name;

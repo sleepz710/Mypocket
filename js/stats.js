@@ -88,7 +88,7 @@ function categoryRow({ categoryId, others, amount, share }, categories) {
     </div>`;
   row.querySelector('.stats-category span').textContent = category.name;
   const tile = row.firstElementChild;
-  tile.style.background = `rgba(var(--hue-${category.hue}), var(--tint-alpha))`;
+  tile.style.background = `var(--tint-${category.hue})`;
   tile.style.color = `var(--ink-${category.hue})`;
   return row;
 }

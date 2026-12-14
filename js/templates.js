@@ -14,7 +14,7 @@ export function renderTemplates(container, close) {
     button.value = template.id;
     button.innerHTML = `<span class="template-icon">${icon(category.icon, 16, 2)}</span>
       <span></span><span class="num">${plainAmount(template.amount)}</span>`;
-    button.children[0].style.background = `rgba(var(--hue-${category.hue}), var(--tint-alpha))`;
+    button.children[0].style.background = `var(--tint-${category.hue})`;
     button.children[0].style.color = `var(--ink-${category.hue})`;
     button.children[1].textContent = template.name;
     container.append(button);

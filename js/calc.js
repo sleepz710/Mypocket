@@ -21,3 +21,9 @@ export function press(expression, key) {
   const next = (current === '0' ? expression.slice(0, start) : expression) + key;
   return Math.abs(evaluate(next)) > limit ? expression : next;
 }
+
+// 用户在输入框里填的金额：最多两位小数的非负数，不合法返回 null
+export function parseAmount(text) {
+  const match = text.trim().match(/^(\d{1,7})(?:\.(\d{1,2}))?$/);
+  return match && Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+}

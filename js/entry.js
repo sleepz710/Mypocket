@@ -97,7 +97,7 @@ function bindCategories(panel, initial, close) {
     if (button.value) selectCategory(button.value);
     else {
       close();
-      document.dispatchEvent(new Event('editcategories'));
+      document.dispatchEvent(new CustomEvent('editcategories', { detail: selection.kind }));
     }
   };
 
