@@ -6,6 +6,7 @@ import { bindRecordActions } from './record-actions.js';
 import { month, mountMonthPicker, onMonthChange } from './month.js';
 import { amountsHidden, onPrivacyChange, setPrivacy } from './privacy.js';
 import { summarizeMonth } from './summary.js';
+import { mountReminder } from './reminder.js';
 
 function budgetMarkup(budget) {
   if (!budget) return '<button class="set-budget">设置月预算</button>';
@@ -98,9 +99,11 @@ export function mountDetails(page) {
       <h1 class="large-title">明细</h1><div></div>
       <button class="glass" aria-label="搜索">${icon('search', 19, 2.2)}</button>
     </header>
+    <div class="backup-reminder" hidden></div>
     <div class="detail-summary"></div>
     <div class="day-list"></div>`;
-  const [header, card, list] = page.children;
+  const [header, reminder, card, list] = page.children;
+  const renderReminder = mountReminder(reminder);
   const resetActions = bindRecordActions(list);
   const renderMonth = mountMonthPicker(header.querySelector('div'));
   function render() {
@@ -109,6 +112,7 @@ export function mountDetails(page) {
     const date = today(now);
     const summary = summarizeMonth(data.records, month, data.settings.monthlyBudget, date);
     renderMonth(date);
+    renderReminder();
     card.innerHTML = summaryMarkup(summary);
     renderDays(list, summary.days, now);
   }

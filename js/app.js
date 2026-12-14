@@ -10,6 +10,8 @@ import { applyAppearance } from './appearance.js';
 import { mountSettings } from './settings.js';
 import { openBudget } from './budget-editor.js';
 import { openCategories } from './category-editor.js';
+import { exportBackup, importBackup } from './backup.js';
+import { exportCsv } from './csv.js';
 
 await load();
 setPrivacy(data.settings.hideAmountsOnLaunch);
@@ -52,6 +54,9 @@ nav.onclick = event => {
 };
 document.addEventListener('editcategories', event => openCategories(event.detail));
 document.addEventListener('editbudget', openBudget);
+document.addEventListener('exportbackup', exportBackup);
+document.addEventListener('importbackup', importBackup);
+document.addEventListener('exportcsv', exportCsv);
 
 const plus = document.querySelector('.plus');
 const layer = document.querySelector('.menu-layer');
