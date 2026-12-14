@@ -68,7 +68,7 @@ MyPocket 是一个自用的 iPhone 记账 App，做成 PWA（网页 App）：部
 python -m http.server 8000
 ```
 
-电脑浏览器打开 `http://localhost:8000`。手机连同一个 Wi-Fi，打开 `http://电脑的局域网IP:8000` 也能看。局域网地址没有 HTTPS，Service Worker 不会生效；离线功能和「添加到主屏幕」要在 GitHub Pages 上测。
+电脑浏览器打开 `http://localhost:8000`。手机连同一个 Wi-Fi，打开 `http://电脑的局域网IP:8000` 也能看。局域网地址没有 HTTPS，不算安全上下文：Service Worker 不生效，`crypto.randomUUID` 和 `navigator.storage` 也不存在，所以 App 打不开，只有 `localhost` 和 GitHub Pages 能用。手机上测试一律用 GitHub Pages。
 
 ## 目录结构
 

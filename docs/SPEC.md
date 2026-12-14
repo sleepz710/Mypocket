@@ -67,7 +67,7 @@ IndexedDB 数据库名 `mypocket`，版本 1。对象仓库：`records`、`categ
 }
 
 // templates
-{ id: 'uuid', name: '早餐', amount: 850, categoryId: 'food', note: '', order: 0, updatedAt: 0 }
+{ id: 'uuid', name: '早餐', amount: 850, categoryId: 'food', note: '', order: 0, updatedAt: 0, deleted: false }
 
 // meta: key = 'settings'
 {

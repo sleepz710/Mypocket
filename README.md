@@ -27,4 +27,4 @@ Safari 打开上面的网址 → 分享 → 添加到主屏幕。之后从主屏
 python -m http.server 8000
 ```
 
-电脑浏览器打开 `http://localhost:8000`。手机连同一个 Wi-Fi，打开 `http://电脑的局域网IP:8000` 也能看效果（这种方式下离线功能不生效）。
+电脑浏览器打开 `http://localhost:8000`。手机上测试用 GitHub Pages 的网址：局域网的 `http://IP:8000` 不是 HTTPS，App 需要的几个浏览器接口在那里不可用。
