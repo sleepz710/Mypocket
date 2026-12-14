@@ -1,4 +1,4 @@
-import { data } from './store.js';
+import { data, onChange } from './store.js';
 import { dateLabel, formatAmount, monthDay, plainAmount, today } from './format.js';
 import { openEditor } from './editor.js';
 import { openEntry } from './entry.js';
@@ -45,7 +45,7 @@ function summary(records) {
 }
 
 export function openSearch() {
-  const { body, close } = openEditor('搜索');
+  const { body } = openEditor('搜索');
   body.classList.add('search');
   body.innerHTML = `
     <input type="search" placeholder="备注、分类、金额或日期" enterkeyhint="search">
@@ -65,7 +65,7 @@ export function openSearch() {
     const row = event.target.closest('[data-id]');
     if (!row) return;
     openEntry({ record: data.records.find(record => record.id === row.dataset.id) });
-    close();
   };
+  body.closest('dialog').addEventListener('close', onChange(update));
   input.focus();
 }

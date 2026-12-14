@@ -33,13 +33,14 @@ function budgetMarkup(budget) {
 }
 
 function summaryMarkup({ expense, income, balance, budget }) {
-  const [whole, fraction] = formatAmount(expense).split('.');
+  const [whole, fraction] = formatAmount(Math.abs(expense)).split('.');
+  const sign = expense < 0 ? '-' : '';
   return `
     <div>
       <div class="expense-label">本月支出
         <button class="privacy" aria-label="${amountsHidden ? '显示金额' : '隐藏金额'}">${icon(amountsHidden ? 'hidden' : 'eye', 18, 1.9)}</button>
       </div>
-      <div class="expense-total num">${amountsHidden ? whole : `<small>¥</small>${whole}<small>.${fraction}</small>`}</div>
+      <div class="expense-total num">${amountsHidden ? whole : `${sign}<small>¥</small>${whole}<small>.${fraction}</small>`}</div>
     </div>
     <div class="detail-totals">
       <div>收入<b class="num income">${formatAmount(income, '+')}</b></div>

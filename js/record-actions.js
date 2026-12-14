@@ -1,4 +1,4 @@
-import { data } from './store.js';
+import { data, refundsFor } from './store.js';
 import { openEntry, deleteEntry } from './entry.js';
 import { haptic } from './haptic.js';
 
@@ -6,12 +6,17 @@ function recordFor(row) {
   return data.records.find(record => record.id === row.dataset.id);
 }
 
+// 已经全额退过的支出不再显示「标记退款」
+function refundable(record) {
+  return record.kind === 'expense' && refundsFor(record.id).reduce((sum, refund) => sum + refund.amount, 0) < record.amount;
+}
+
 function showMenu(layer, row, clientX) {
   const record = recordFor(row);
   const menu = layer.firstElementChild;
   menu.innerHTML = `
     <button value="copy">复制成新的一笔</button>
-    ${record.kind === 'expense' ? '<button value="refund">标记退款</button>' : ''}
+    ${refundable(record) ? '<button value="refund">标记退款</button>' : ''}
     <button value="delete">删除</button>`;
   layer.hidden = false;
   const { top, bottom } = row.getBoundingClientRect();

@@ -148,3 +148,8 @@
 .keyboard [value="+"], .keyboard [value="-"] { color: var(--accent-text); }
 .keyboard [value="完成"] { grid-column: span 2; font-size: 18px; font-weight: 600; }
 .keyboard :disabled { opacity: .5; }
+
+.refund-info { display: grid; gap: 4px; padding: 12px 16px; border-radius: var(--radius-group); background: var(--key); font-size: 15px; }
+.refund-info div { display: flex; justify-content: space-between; gap: 12px; }
+.refund-info div:last-child { font-size: 13px; color: var(--label-2); }
+.refund-info span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

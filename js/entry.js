@@ -158,10 +158,23 @@ function amountLimits(record, expense) {
   return { minimum: Math.max(1, refunded), maximum: Infinity, hasRefunds: refunded > 0 };
 }
 
+// 退款模式不显示分类网格，用这块交代退的是哪一笔、还能退多少
+function showRefundInfo(panel, expense, maximum) {
+  const refunded = expense.amount - maximum;
+  panel.querySelector('.readout').insertAdjacentHTML('afterend', `
+    <div class="refund-info">
+      <div><span></span><span class="num">${plainAmount(expense.amount, '¥')}</span></div>
+      <div><span class="num">${dateLabel(expense.date)} ${expense.time}</span>
+        <span class="num">${refunded ? `已退 ${plainAmount(refunded, '¥')} · ` : ''}最多退 ${plainAmount(maximum, '¥')}</span></div>
+    </div>`);
+  const category = data.categories.find(item => item.id === expense.categoryId);
+  panel.querySelector('.refund-info span').textContent = `原支出 · ${expense.note || category.name}`;
+}
+
 export function openEntry({ record, draft = {}, refundOf } = {}) {
   const now = new Date();
   const initial = record ?? (refundOf ? {
-    kind: 'refund', refundOf: refundOf.id, amount: refundOf.amount, note: refundOf.note,
+    kind: 'refund', refundOf: refundOf.id, amount: refundOf.amount - refundedTotal(refundOf.id), note: refundOf.note,
   } : draft);
   const expense = initial.kind === 'refund' ? data.records.find(item => item.id === initial.refundOf) : null;
   const limits = amountLimits(record, expense);
@@ -187,6 +200,7 @@ export function openEntry({ record, draft = {}, refundOf } = {}) {
   if (!record && !expense) renderTemplates(panel.querySelector('.templates'), close);
   const selection = bindCategories(panel, expense ? { kind: 'refund', categoryId: expense.categoryId } : initial, close);
   if (limits.hasRefunds) panel.querySelector('[value=income]').disabled = true;
+  if (expense) showRefundInfo(panel, expense, limits.maximum);
   bindKeyboard(panel, initial, limits, amount => {
     const fields = { ...selection, amount, date: date.value, note: note.value };
     if (record) updateRecord(record.id, fields);
