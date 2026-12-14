@@ -21,7 +21,7 @@ MyPocket 是一个自用的 iPhone 记账 App，做成 PWA（网页 App）：部
 
 - 原生 HTML + CSS + JavaScript（ES modules）。不用框架，不用构建工具，不装 npm 依赖。
 - 持久化用 IndexedDB，自己写一个很薄的封装（`js/store.js`）。启动时把全部数据读进内存，之后读内存、写 IndexedDB。
-- 离线用 Service Worker，缓存 App 外壳，策略是 stale-while-revalidate。
+- 离线用 Service Worker，缓存 App 外壳，策略是 stale-while-revalidate。不维护文件清单：页面启动后把加载过的同源文件列表发给 Service Worker 补进缓存（`js/offline.js`），新增文件不用改 `sw.js`。
 - 部署到 GitHub Pages，站点在 `/仓库名/` 子路径下，所以所有路径一律写相对路径（`css/app.css`，不要写 `/css/app.css`）。
 
 ## 性能要求
@@ -70,12 +70,14 @@ python -m http.server 8000
 
 电脑浏览器打开 `http://localhost:8000`。手机连同一个 Wi-Fi，打开 `http://电脑的局域网IP:8000` 也能看。局域网地址没有 HTTPS，不算安全上下文：Service Worker 不生效，`crypto.randomUUID` 和 `navigator.storage` 也不存在，所以 App 打不开，只有 `localhost` 和 GitHub Pages 能用。手机上测试一律用 GitHub Pages。
 
+`localhost` 上 Service Worker 也会生效：先给缓存里的旧文件，后台再取新的。改完代码要刷新两次才看到，或者在开发者工具 Application → Service Workers 勾选 Update on reload。
+
 ## 目录结构
 
 ```
 index.html              入口页面（iOS 全屏、图标、主题色的 meta 都在这里）
 manifest.webmanifest    PWA 清单
-sw.js                   Service Worker（待开发）
+sw.js                   Service Worker（离线外壳，stale-while-revalidate）
 css/tokens.css          设计变量
 css/app.css             全局样式
 js/app.js               入口

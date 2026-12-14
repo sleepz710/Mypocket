@@ -12,6 +12,7 @@ import { openBudget } from './budget-editor.js';
 import { openCategories } from './category-editor.js';
 import { exportBackup, importBackup } from './backup.js';
 import { exportCsv } from './csv.js';
+import { enableOffline } from './offline.js';
 
 await load();
 setPrivacy(data.settings.hideAmountsOnLaunch);
@@ -99,3 +100,4 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 launch();
+enableOffline();
