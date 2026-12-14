@@ -23,6 +23,8 @@
 
   /* 主题色：默认鸢尾蓝。--accent 用于填充，--accent-text 用于文字（保证对比度） */
   --accent: #6266C8;
+  --on-accent: #FFFFFF;
+  --shadow: 0, 0, 0;
   --accent-text: #6266C8;
   --accent-rgb: 98, 102, 200;
 

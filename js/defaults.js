@@ -5,13 +5,13 @@ const expenses = [
   ['shopping', '购物', 'rose'],
   ['daily', '日用', 'sage'],
   ['fun', '娱乐', 'rose'],
-  ['travel', '旅行', 'sage'],
   ['home', '居住', 'wheat'],
   ['phone', '通讯', 'mist'],
   ['health', '医疗', 'rose'],
   ['study', '学习', 'mist'],
   ['sport', '运动', 'sage'],
   ['gift', '人情', 'apricot'],
+  ['travel', '旅行', 'sage'],
   ['other', '其他', 'graphite'],
 ];
 

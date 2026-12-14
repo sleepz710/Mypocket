@@ -1,7 +1,82 @@
-// 入口。项目初始化时只放了一个占位页面，用来确认部署和「添加到主屏幕」能走通。
-// 正式开发从这里开始，按 docs/SPEC.md 的「开发顺序」来。
+import { data, load } from './store.js';
+import { icon } from './icons.js';
+import { haptic } from './haptic.js';
+import { openEntry } from './entry.js';
+import { renderTemplates } from './templates.js';
 
-document.querySelector('#app').innerHTML = `
-  <h1 class="large-title">MyPocket</h1>
-  <p style="padding: 0 4px; color: var(--label-2)">项目已初始化，界面开发中。</p>
-`;
+await load();
+document.documentElement.dataset.theme = data.settings.theme;
+
+const pages = [['details', '明细', 2.2], ['stats', '统计', 2.8], ['settings', '设置']];
+const app = document.querySelector('#app');
+app.innerHTML = pages.map(([id, name]) => `
+  <section id="${id}" hidden><h1 class="large-title">${name}</h1></section>`).join('');
+app.insertAdjacentHTML('afterend', `
+  <div class="dock">
+    <nav class="glass" aria-label="主导航">
+      ${pages.map(([id, name, stroke]) => `<button value="${id}">${icon(id, 24, stroke)}${name}</button>`).join('')}
+    </nav>
+    <button class="glass plus" aria-label="记一笔，长按弹出常用模板">${icon('plus', 26, 2.6)}</button>
+  </div>
+  <div class="menu-layer" hidden><div class="template-menu" aria-label="常用模板"></div></div>`);
+
+const nav = document.querySelector('.dock nav');
+function selectPage(id) {
+  for (const button of nav.children) {
+    const selected = button.value === id;
+    document.getElementById(button.value).hidden = !selected;
+    if (selected) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+}
+
+selectPage('details');
+nav.onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  haptic();
+  selectPage(button.value);
+};
+document.addEventListener('editcategories', () => selectPage('settings'));
+
+const plus = document.querySelector('.plus');
+const layer = document.querySelector('.menu-layer');
+const menu = layer.firstElementChild;
+let timer;
+function hideMenu() {
+  layer.hidden = true;
+}
+layer.onclick = event => {
+  if (event.target === layer) hideMenu();
+};
+plus.oncontextmenu = event => event.preventDefault();
+plus.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  plus.setPointerCapture(event.pointerId);
+  timer = setTimeout(() => {
+    renderTemplates(menu, hideMenu);
+    layer.hidden = !menu.childElementCount;
+  }, 450);
+};
+plus.onpointerup = plus.onpointercancel = () => clearTimeout(timer);
+plus.onclick = () => {
+  if (layer.hidden) openEntry();
+};
+
+function launch() {
+  if (data.settings.openEntryOnLaunch && !document.querySelector('dialog[open]')) {
+    hideMenu();
+    openEntry();
+  }
+}
+
+let leftAt;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    clearTimeout(timer);
+    leftAt = Date.now();
+  } else if (Date.now() - leftAt > 5 * 60 * 1000) {
+    launch();
+  }
+});
+launch();
