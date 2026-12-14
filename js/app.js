@@ -3,8 +3,11 @@ import { icon } from './icons.js';
 import { haptic } from './haptic.js';
 import { openEntry } from './entry.js';
 import { renderTemplates } from './templates.js';
+import { mountDetails } from './details.js';
+import { setPrivacy } from './privacy.js';
 
 await load();
+setPrivacy(data.settings.hideAmountsOnLaunch);
 document.documentElement.dataset.theme = data.settings.theme;
 
 const pages = [['details', '明细', 2.2], ['stats', '统计', 2.8], ['settings', '设置']];
@@ -31,6 +34,7 @@ function selectPage(id) {
 }
 
 selectPage('details');
+mountDetails(document.querySelector('#details'));
 nav.onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
@@ -38,6 +42,7 @@ nav.onclick = event => {
   selectPage(button.value);
 };
 document.addEventListener('editcategories', () => selectPage('settings'));
+document.addEventListener('editbudget', () => selectPage('settings'));
 
 const plus = document.querySelector('.plus');
 const layer = document.querySelector('.menu-layer');

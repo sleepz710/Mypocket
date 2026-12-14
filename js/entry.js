@@ -1,6 +1,6 @@
 import { data, addRecord, updateRecord, removeRecord, restoreRecord } from './store.js';
 import { evaluate, press } from './calc.js';
-import { dateLabel, formatAmount, today, nowTime } from './format.js';
+import { dateLabel, plainAmount, today, nowTime } from './format.js';
 import { haptic } from './haptic.js';
 import { icon } from './icons.js';
 import { openSheet } from './sheet.js';
@@ -100,12 +100,12 @@ function bindCategories(panel, initial, close) {
 function bindKeyboard(panel, initial, save) {
   const amount = panel.querySelector('.amount');
   const formula = panel.querySelector('.expression');
-  let expression = initial.amount ? formatAmount(initial.amount).replaceAll(',', '') : '';
+  let expression = initial.amount ? (initial.amount / 100).toFixed(2) : '';
 
   function display() {
     formula.textContent = /[+-]/.test(expression) ? expression.replaceAll('+', ' + ').replaceAll('-', ' − ') : '';
     formula.scrollLeft = formula.scrollWidth;
-    amount.textContent = `¥${formatAmount(evaluate(expression))}`;
+    amount.textContent = plainAmount(evaluate(expression), '¥');
     amount.style.fontSize = '';
     if (amount.scrollWidth > amount.clientWidth) {
       amount.style.fontSize = `${Math.floor(40 * amount.clientWidth / amount.scrollWidth)}px`;

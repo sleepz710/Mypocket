@@ -1,5 +1,5 @@
 import { data, addRecord, removeRecord } from './store.js';
-import { formatAmount, today, nowTime } from './format.js';
+import { formatAmount, plainAmount, today, nowTime } from './format.js';
 import { icon } from './icons.js';
 import { haptic } from './haptic.js';
 import { showToast } from './toast.js';
@@ -13,7 +13,7 @@ export function renderTemplates(container, close) {
     const button = document.createElement('button');
     button.value = template.id;
     button.innerHTML = `<span class="template-icon">${icon(category.icon, 16, 2)}</span>
-      <span></span><span class="num">${formatAmount(template.amount)}</span>`;
+      <span></span><span class="num">${plainAmount(template.amount)}</span>`;
     button.children[0].style.background = `rgba(var(--hue-${category.hue}), var(--tint-alpha))`;
     button.children[0].style.color = `var(--ink-${category.hue})`;
     button.children[1].textContent = template.name;
@@ -27,6 +27,6 @@ export function renderTemplates(container, close) {
     const record = addRecord({ kind: 'expense', amount, categoryId, note: note || name, date: today(now), time: nowTime(now), refundOf: null });
     haptic();
     close();
-    showToast(`已记 ${name} ¥${formatAmount(amount)}`, () => removeRecord(record.id));
+    showToast(`已记 ${name} ${formatAmount(amount, '¥')}`, () => removeRecord(record.id));
   };
 }

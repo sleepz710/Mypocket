@@ -1,7 +1,14 @@
+import { amountsHidden } from './privacy.js';
+
 const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function formatAmount(cents) {
-  return money.format(cents / 100);
+// 记一笔 Sheet 里不受隐私模式影响：输入时必须看清金额。
+export function plainAmount(cents, prefix = '') {
+  return prefix + money.format(cents / 100);
+}
+
+export function formatAmount(cents, prefix = '') {
+  return amountsHidden ? '****' : plainAmount(cents, prefix);
 }
 
 function pad(value) {
@@ -21,6 +28,10 @@ export function dateLabel(value, now = new Date()) {
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   if (value === today(yesterday)) return '昨天';
+  return monthDay(value);
+}
+
+export function monthDay(value) {
   const [, month, day] = value.split('-');
   return `${Number(month)}月${Number(day)}日`;
 }
