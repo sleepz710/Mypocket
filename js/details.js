@@ -7,6 +7,8 @@ import { month, mountMonthPicker, onMonthChange } from './month.js';
 import { amountsHidden, onPrivacyChange, setPrivacy } from './privacy.js';
 import { summarizeMonth } from './summary.js';
 import { mountReminder } from './reminder.js';
+import { recordRow } from './record-row.js';
+import { openSearch } from './search.js';
 
 function budgetMarkup(budget) {
   if (!budget) return '<button class="set-budget">设置月预算</button>';
@@ -46,30 +48,6 @@ function summaryMarkup({ expense, income, balance, budget }) {
     ${budgetMarkup(budget)}`;
 }
 
-function recordRow(record, category) {
-  const row = document.createElement('div');
-  row.className = 'record-row';
-  const { kind, amount, note, time } = record;
-  row.innerHTML = `
-    <div class="record-actions" inert><button value="edit">编辑</button><button value="delete">删除</button></div>
-    <button class="record-content">
-      <span class="record-icon">${icon(category.icon, 20)}</span>
-      <span class="record-body">
-        <span class="record-text"><span></span><span class="num"></span></span>
-        ${kind === 'refund' ? '<span class="refund-tag">退款</span>' : ''}
-        <span class="record-amount num ${kind === 'income' ? 'income' : ''}">${formatAmount(amount, kind === 'expense' ? '-' : '+')}</span>
-      </span>
-    </button>`;
-  row.dataset.id = record.id;
-  const tile = row.querySelector('.record-icon');
-  tile.style.background = `var(--tint-${category.hue})`;
-  tile.style.color = `var(--ink-${category.hue})`;
-  const [title, meta] = row.querySelector('.record-text').children;
-  title.textContent = note || category.name;
-  meta.textContent = `${category.name} · ${time}`;
-  return row;
-}
-
 function renderDays(list, days, now) {
   if (!days.length) {
     list.innerHTML = '<div class="details-empty">这个月还没有记账<button>记一笔</button></div>';
@@ -103,6 +81,7 @@ export function mountDetails(page) {
     <div class="detail-summary"></div>
     <div class="day-list"></div>`;
   const [header, reminder, card, list] = page.children;
+  header.lastElementChild.onclick = openSearch;
   const renderReminder = mountReminder(reminder);
   const resetActions = bindRecordActions(list);
   const renderMonth = mountMonthPicker(header.querySelector('div'));
