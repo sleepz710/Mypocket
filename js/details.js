@@ -2,7 +2,7 @@ import { data, onChange } from './store.js';
 import { dateLabel, formatAmount, monthDay, today } from './format.js';
 import { icon } from './icons.js';
 import { haptic } from './haptic.js';
-import { openEntry } from './entry.js';
+import { bindRecordActions } from './record-actions.js';
 import { month, mountMonthPicker, onMonthChange } from './month.js';
 import { amountsHidden, onPrivacyChange, setPrivacy } from './privacy.js';
 import { summarizeMonth } from './summary.js';
@@ -50,6 +50,7 @@ function recordRow(record, category) {
   row.className = 'record-row';
   const { kind, amount, note, time } = record;
   row.innerHTML = `
+    <div class="record-actions" inert><button value="edit">编辑</button><button value="delete">删除</button></div>
     <button class="record-content">
       <span class="record-icon">${icon(category.icon, 20)}</span>
       <span class="record-body">
@@ -58,7 +59,7 @@ function recordRow(record, category) {
         <span class="record-amount num ${kind === 'income' ? 'income' : ''}">${formatAmount(amount, kind === 'expense' ? '-' : '+')}</span>
       </span>
     </button>`;
-  row.firstElementChild.value = record.id;
+  row.dataset.id = record.id;
   const tile = row.querySelector('.record-icon');
   tile.style.background = `rgba(var(--hue-${category.hue}), var(--tint-alpha))`;
   tile.style.color = `var(--ink-${category.hue})`;
@@ -100,8 +101,10 @@ export function mountDetails(page) {
     <div class="detail-summary"></div>
     <div class="day-list"></div>`;
   const [header, card, list] = page.children;
+  const resetActions = bindRecordActions(list);
   const renderMonth = mountMonthPicker(header.querySelector('div'));
   function render() {
+    resetActions();
     const now = new Date();
     const date = today(now);
     const summary = summarizeMonth(data.records, month, data.settings.monthlyBudget, date);
@@ -116,12 +119,6 @@ export function mountDetails(page) {
     haptic();
     if (button.matches('.privacy')) setPrivacy(!amountsHidden);
     else document.dispatchEvent(new Event('editbudget'));
-  };
-  list.onclick = event => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (!button.value) return openEntry();
-    openEntry({ record: data.records.find(record => record.id === button.value) });
   };
   onChange(render);
   onMonthChange(render);

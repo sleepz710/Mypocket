@@ -1,4 +1,4 @@
-import { data, addRecord, updateRecord, removeRecord, restoreRecord } from './store.js';
+import { data, addRecord, updateRecord, removeRecord, restoreRecord, refundsFor } from './store.js';
 import { evaluate, press } from './calc.js';
 import { dateLabel, plainAmount, today, nowTime } from './format.js';
 import { haptic } from './haptic.js';
@@ -75,6 +75,14 @@ function bindCategories(panel, initial, close) {
     selectCategory(selected ?? categories[0]?.id);
   }
 
+  if (selection.kind === 'refund') {
+    segment.className = 'refund-title';
+    segment.textContent = '退款';
+    templates.hidden = grid.hidden = true;
+    selectCategory(selection.categoryId);
+    return selection;
+  }
+
   segment.onclick = event => {
     const button = event.target.closest('button');
     if (!button || button.value === selection.kind) return;
@@ -97,7 +105,7 @@ function bindCategories(panel, initial, close) {
   return selection;
 }
 
-function bindKeyboard(panel, initial, save) {
+function bindKeyboard(panel, initial, { minimum, maximum }, save) {
   const amount = panel.querySelector('.amount');
   const formula = panel.querySelector('.expression');
   let expression = initial.amount ? (initial.amount / 100).toFixed(2) : '';
@@ -114,7 +122,7 @@ function bindKeyboard(panel, initial, save) {
 
   function finish() {
     const total = evaluate(expression);
-    if (total <= 0) {
+    if (total < minimum || total > maximum) {
       amount.animate([0, -7, 7, -5, 5, 0].map(offset => ({ transform: `translateX(${offset}px)` })), 280);
       return;
     }
@@ -132,18 +140,38 @@ function bindKeyboard(panel, initial, save) {
   display();
 }
 
-export function openEntry({ record, draft = {} } = {}) {
+export function deleteEntry(record) {
+  haptic();
+  const refunds = refundsFor(record.id);
+  removeRecord(record.id, refunds);
+  showToast('已删除', () => restoreRecord(record.id, refunds));
+}
+
+function refundedTotal(expenseId, except) {
+  return refundsFor(expenseId).filter(refund => refund !== except).reduce((sum, refund) => sum + refund.amount, 0);
+}
+
+// 退款不能多于原支出剩下的金额；已经有退款的支出，金额不能改得比已退的还少。
+function amountLimits(record, expense) {
+  if (expense) return { minimum: 1, maximum: expense.amount - refundedTotal(expense.id, record) };
+  const refunded = record?.kind === 'expense' ? refundedTotal(record.id) : 0;
+  return { minimum: Math.max(1, refunded), maximum: Infinity, hasRefunds: refunded > 0 };
+}
+
+export function openEntry({ record, draft = {}, refundOf } = {}) {
   const now = new Date();
-  const initial = record ?? draft;
+  const initial = record ?? (refundOf ? {
+    kind: 'refund', refundOf: refundOf.id, amount: refundOf.amount, note: refundOf.note,
+  } : draft);
+  const expense = initial.kind === 'refund' ? data.records.find(item => item.id === initial.refundOf) : null;
+  const limits = amountLimits(record, expense);
   const { panel, close } = openSheet(record ? '编辑记录' : '记一笔');
   renderEntry(panel, record);
   panel.querySelector('header button').onclick = close;
   if (record) {
     panel.querySelector('.delete').onclick = () => {
-      removeRecord(record.id);
-      haptic();
+      deleteEntry(record);
       close();
-      showToast('已删除', () => restoreRecord(record.id));
     };
   }
 
@@ -156,12 +184,13 @@ export function openEntry({ record, draft = {} } = {}) {
     date.previousElementSibling.textContent = dateLabel(date.value);
   };
   date.onchange();
-  if (!record) renderTemplates(panel.querySelector('.templates'), close);
-  const selection = bindCategories(panel, initial, close);
-  bindKeyboard(panel, initial, amount => {
+  if (!record && !expense) renderTemplates(panel.querySelector('.templates'), close);
+  const selection = bindCategories(panel, expense ? { kind: 'refund', categoryId: expense.categoryId } : initial, close);
+  if (limits.hasRefunds) panel.querySelector('[value=income]').disabled = true;
+  bindKeyboard(panel, initial, limits, amount => {
     const fields = { ...selection, amount, date: date.value, note: note.value };
     if (record) updateRecord(record.id, fields);
-    else addRecord({ ...fields, time: nowTime(now), refundOf: null });
+    else addRecord({ ...fields, time: nowTime(now), refundOf: expense?.id ?? null });
     close();
   });
 }

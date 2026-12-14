@@ -96,16 +96,37 @@ function update(name, id, patch) {
   return put(name, item);
 }
 
+export function refundsFor(id) {
+  return data.records.filter(item => !item.deleted && item.refundOf === id);
+}
+
+function writeRecords(record, patch, refunds = [], refundPatch = patch) {
+  const store = db.transaction('records', 'readwrite').objectStore('records');
+  const updatedAt = Date.now();
+  store.put(Object.assign(record, patch, { updatedAt }));
+  for (const refund of refunds) {
+    store.put(Object.assign(refund, refundPatch, { updatedAt }));
+  }
+  notify();
+  return record;
+}
+
 export function updateRecord(id, patch) {
-  return update('records', id, patch);
+  const record = data.records.find(item => item.id === id);
+  if (record.kind === 'expense' && 'categoryId' in patch && record.categoryId !== patch.categoryId) {
+    return writeRecords(record, patch, refundsFor(id), { categoryId: patch.categoryId });
+  }
+  return writeRecords(record, patch);
 }
 
-export function removeRecord(id) {
-  return updateRecord(id, { deleted: true });
+export function removeRecord(id, refunds = refundsFor(id)) {
+  const record = data.records.find(item => item.id === id);
+  return writeRecords(record, { deleted: true }, refunds);
 }
 
-export function restoreRecord(id) {
-  return updateRecord(id, { deleted: false });
+export function restoreRecord(id, refunds = []) {
+  const record = data.records.find(item => item.id === id);
+  return writeRecords(record, { deleted: false }, refunds);
 }
 
 function save(name, { id = crypto.randomUUID(), ...fields }, initial) {

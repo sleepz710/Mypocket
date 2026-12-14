@@ -1,0 +1,128 @@
+import { data } from './store.js';
+import { openEntry, deleteEntry } from './entry.js';
+import { haptic } from './haptic.js';
+
+function recordFor(row) {
+  return data.records.find(record => record.id === row.dataset.id);
+}
+
+function showMenu(layer, row, clientX) {
+  const record = recordFor(row);
+  const menu = layer.firstElementChild;
+  menu.innerHTML = `
+    <button value="copy">复制成新的一笔</button>
+    ${record.kind === 'expense' ? '<button value="refund">标记退款</button>' : ''}
+    <button value="delete">删除</button>`;
+  layer.hidden = false;
+  const { top, bottom } = row.getBoundingClientRect();
+  const left = Math.min(clientX - menu.offsetWidth / 2, layer.clientWidth - menu.offsetWidth - 16);
+  menu.style.left = `${Math.max(16, left)}px`;
+  menu.style.top = `${bottom + menu.offsetHeight + 16 <= layer.clientHeight ? bottom + 6 : top - menu.offsetHeight - 6}px`;
+  layer.onclick = event => {
+    layer.hidden = true;
+    const { kind, amount, categoryId, note, refundOf } = record;
+    switch (event.target.value) {
+      case 'copy': return openEntry({ draft: { kind, amount, categoryId, note, refundOf } });
+      case 'refund': return openEntry({ refundOf: record });
+      case 'delete': return deleteEntry(record);
+    }
+  };
+}
+
+export function bindRecordActions(list) {
+  const layer = document.createElement('div');
+  layer.className = 'menu-layer record-overlay';
+  layer.innerHTML = '<div class="record-menu"></div>';
+  layer.hidden = true;
+  document.body.append(layer);
+  let opened, gesture, timer, skipClick;
+
+  function settle(row, distance) {
+    const content = row.querySelector('.record-content');
+    content.style.transition = '';
+    content.style.transform = distance ? `translateX(${-distance}px)` : '';
+    content.ontransitionend = () => row.classList.toggle('swiping', opened === row);
+    row.querySelector('.record-actions').inert = !distance;
+    opened = distance ? row : null;
+  }
+
+  function collapse() {
+    if (opened) settle(opened, 0);
+  }
+
+  function reset() {
+    clearTimeout(timer);
+    if (gesture) settle(gesture.row, 0);
+    gesture = null;
+    collapse();
+    layer.hidden = true;
+  }
+
+  document.addEventListener('pointerdown', event => {
+    if (opened && !event.target.closest('.record-row')) collapse();
+  });
+  document.addEventListener('scroll', () => {
+    if (opened || gesture || !layer.hidden) reset();
+  });
+  document.addEventListener('visibilitychange', reset);
+  list.oncontextmenu = event => {
+    if (event.target.closest('.record-row')) event.preventDefault();
+  };
+  list.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    skipClick = false;
+    const content = event.target.closest('.record-content');
+    if (!content) return;
+    const row = content.parentElement;
+    const width = row.querySelector('.record-actions').offsetWidth;
+    skipClick = !!opened;
+    if (opened !== row) collapse();
+    content.setPointerCapture(event.pointerId);
+    gesture = { row, content, width, start: opened ? width : 0, pointerId: event.pointerId,
+      startX: event.clientX, startY: event.clientY, dragging: false };
+    timer = setTimeout(() => {
+      skipClick = true;
+      gesture = null;
+      collapse();
+      haptic();
+      showMenu(layer, row, event.clientX);
+    }, 500);
+  };
+  list.onpointermove = event => {
+    if (gesture?.pointerId !== event.pointerId) return;
+    const { content, startX, startY, start, width } = gesture;
+    const horizontal = startX - event.clientX;
+    const vertical = startY - event.clientY;
+    if (!gesture.dragging) {
+      if (Math.hypot(horizontal, vertical) <= 10) return;
+      clearTimeout(timer);
+      skipClick = true;
+      if (Math.abs(horizontal) <= Math.abs(vertical) * 1.5 || (!start && horizontal < 0)) return reset();
+      gesture.dragging = true;
+      gesture.row.classList.add('swiping');
+      content.style.transition = 'none';
+    }
+    const distance = Math.min(width, Math.max(0, start + horizontal));
+    content.style.transform = `translateX(${-distance}px)`;
+  };
+  list.onpointerup = list.onpointercancel = event => {
+    if (gesture?.pointerId !== event.pointerId) return;
+    clearTimeout(timer);
+    const { row, start, startX, width, dragging } = gesture;
+    gesture = null;
+    const expand = dragging && event.type === 'pointerup' && start + startX - event.clientX > width / 2;
+    settle(row, expand ? width : 0);
+  };
+  list.onclick = event => {
+    const button = event.target.closest('button');
+    if (!button || (skipClick && event.detail)) return;
+    const row = button.closest('.record-row');
+    if (!row) return openEntry();
+    if (opened && button.matches('.record-content')) return collapse();
+    collapse();
+    const record = recordFor(row);
+    if (button.value === 'delete') deleteEntry(record);
+    else openEntry({ record });
+  };
+  return reset;
+}
