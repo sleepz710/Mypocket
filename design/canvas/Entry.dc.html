@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MyPocket · 记一笔</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input::placeholder{color:var(--label2)}
+.t{--bg:#F5F5F8;--sheet:#F2F2F6;--card:#FFFFFF;--key:#FFFFFF;--label:#000000;--label2:#6C6C70;--fill:rgba(120,120,128,.12);--grab:rgba(60,60,67,.3);--glass:rgba(250,250,252,.76);--edge:rgba(0,0,0,.1);--hi:rgba(255,255,255,.95)}
+.t.dark{--bg:#000000;--sheet:#1C1C1E;--card:#2C2C2E;--key:#2C2C2E;--label:#FFFFFF;--label2:#AEAEB2;--fill:rgba(120,120,128,.26);--grab:rgba(235,235,245,.3);--glass:rgba(58,58,62,.72);--edge:rgba(0,0,0,.6);--hi:rgba(255,255,255,.22)}
+.glass{background:var(--glass);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 0 0 .5px var(--edge),inset 0 1px 0 var(--hi),0 4px 12px rgba(0,0,0,.07)}
+.num{font-family:ui-rounded,'SF Pro Rounded',-apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="t {{theme}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'PingFang SC', 'Noto Sans SC', sans-serif; -webkit-font-smoothing: antialiased">
+  <div aria-hidden="true" style="padding: 0 20px; height: 52px; display: flex; align-items: flex-end; font-size: 34px; font-weight: 700; line-height: 41px">明细</div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,.28)"></div>
+
+  <section aria-label="记一笔" style="position: absolute; left: 8px; right: 8px; top: 52px; bottom: 8px; border-radius: 40px; background: var(--sheet); box-shadow: 0 -2px 24px rgba(0,0,0,.14); padding: 8px 16px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+    <div aria-hidden="true" style="width: 36px; height: 5px; border-radius: 3px; background: var(--grab); align-self: center"></div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: -2px">
+      <a href="Main.dc.html" class="glass" aria-label="关闭" style="width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--label)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </a>
+      <div role="group" aria-label="类型" style="width: 196px; height: 36px; border-radius: 18px; background: var(--fill); padding: 2px; box-sizing: border-box; display: flex">
+        <button aria-pressed="true" style="flex: 1; border-radius: 16px; background: var(--key); box-shadow: 0 2px 6px rgba(0,0,0,.1); font-size: 15px; font-weight: 600">支出</button>
+        <button aria-pressed="false" style="flex: 1; border-radius: 16px; font-size: 15px; font-weight: 500">收入</button>
+      </div>
+      <div style="width: 44px; height: 44px"></div>
+    </div>
+
+    <div aria-label="常用模板" style="display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px; overflow: hidden">
+      <sc-for list="{{templates}}" as="m" hint-placeholder-count="4">
+        <button style="flex-shrink: 0; height: 40px; border-radius: 20px; background: var(--key); padding: 0 14px 0 6px; display: flex; align-items: center; gap: 8px; font-size: 15px">
+          <span style="width: 28px; height: 28px; border-radius: 14px; background: {{m.tint}}; display: grid; place-items: center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{m.ink}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{m.icon}}"></path></svg>
+          </span>
+          <span style="font-weight: 500">{{m.name}}</span>
+          <span class="num" style="color: var(--label2)">{{m.amt}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; padding: 2px 6px 0">
+      <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 6px">
+        <span style="width: 40px; height: 40px; border-radius: 12px; background: {{accent}}; display: grid; place-items: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{selIcon}}"></path></svg>
+        </span>
+        <span style="font-size: 17px; font-weight: 600">餐饮</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end">
+        <span class="num" style="font-size: 15px; line-height: 20px; color: var(--label2)">18 + 8.5</span>
+        <span class="num" style="font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.3px">¥26.50</span>
+      </div>
+    </div>
+
+    <div role="radiogroup" aria-label="分类" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 0">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="15">
+        <button role="radio" aria-checked="{{c.checked}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+          <span style="width: 48px; height: 48px; border-radius: 15px; background: {{c.bg}}; color: {{c.ink}}; display: grid; place-items: center">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg>
+          </span>
+          <span style="font-size: 12px; line-height: 16px; color: {{c.labelColor}}; font-weight: {{c.weight}}">{{c.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 10px">
+        <button style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--card); display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{accentText}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10.5h16M8 4v4M16 4v4"></path></svg>今天
+        </button>
+        <label style="flex: 1; height: 44px; border-radius: 22px; background: var(--card); display: flex; align-items: center; padding: 0 16px">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">备注</span>
+          <input placeholder="添加备注" style="border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; color: var(--label); width: 100%">
+        </label>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="15">
+          <button aria-label="{{k.aria}}" class="num" style="grid-column: {{k.span}}; height: 52px; border-radius: 16px; background: {{k.bg}}; color: {{k.color}}; font-size: {{k.size}}; font-weight: {{k.weight}}; display: grid; place-items: center; box-shadow: 0 1px 0 rgba(0,0,0,.05)">
+            <sc-if value="{{k.isDel}}" hint-placeholder-val="{{ false }}">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3.5 12zM11.5 9.5l5 5M16.5 9.5l-5 5"></path></svg>
+            </sc-if>
+            <sc-if value="{{k.isText}}" hint-placeholder-val="{{ true }}">{{k.label}}</sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6266C8","options":["#6266C8","#5B5F66","#BF7F52","#5E8C74","#B06F7D"]},"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const accent = this.props.accent ?? '#6266C8';
+    const lighten = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
+    const textOf = { '#6266C8': '#6266C8', '#5B5F66': '#5B5F66', '#BF7F52': '#9A5F37', '#5E8C74': '#4A7560', '#B06F7D': '#8E5361' };
+    const accentText = dark ? lighten(accent, 0.45) : (textOf[accent.toUpperCase()] ?? accent);
+    const hue = {
+      apricot: ['201,138,94', '#9A5F37', '#E3AE88'], wheat: ['184,154,92', '#7A6230', '#DCC48E'],
+      mist: ['98,128,168', '#47658C', '#9DB6D6'], sage: ['110,154,130', '#4A7560', '#9DC7AF']
+    };
+    const P = {
+      food: 'M7 3v6.5M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2 1.2-3 3.5-3 6.5V13h3',
+      drink: 'M6 8h12l-1.3 11.1A2 2 0 0 1 14.7 21H9.3a2 2 0 0 1-2-1.9L6 8zM5 8h14M12 8l1.5-5H17',
+      transport: 'M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 10h14M8.5 13.5h.01M15.5 13.5h.01M8.5 17L6.5 21M15.5 17l2 4'
+    };
+    const templates = [['早餐', '8.50', 'food', 'apricot'], ['地铁', '4.00', 'transport', 'mist'], ['咖啡', '18.00', 'drink', 'wheat'], ['午餐', '15.00', 'food', 'apricot']].map(([name, amt, p, h]) => ({
+      name, amt, icon: P[p], tint: `rgba(${hue[h][0]},${dark ? 0.24 : 0.16})`, ink: dark ? hue[h][2] : hue[h][1]
+    }));
+    const defs = [
+      ['餐饮', P.food], ['饮品', P.drink], ['交通', P.transport],
+      ['购物', 'M5 8h14l-1 12.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8L5 8zM9 10V7a3 3 0 0 1 6 0v3'],
+      ['日用', 'M3 4h2.2l2.3 10.5h10l2-7.5H6.2M8 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM15.5 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z'],
+      ['娱乐', 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V7zM14.5 5v2M14.5 11v2M14.5 17v2'],
+      ['居住', 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5'],
+      ['通讯', 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2'],
+      ['医疗', 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z'],
+      ['学习', 'M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2c1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13'],
+      ['运动', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8'],
+      ['人情', 'M4 9h16v4H4zM5.5 13h13v7h-13zM12 9v11M12 9c-1.5-3-5.5-4-5.5-1.5S10 9 12 9zM12 9c1.5-3 5.5-4 5.5-1.5S14 9 12 9z'],
+      ['旅行', 'M5 8h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M8 8v12M16 8v12'],
+      ['其他', 'M4.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0zM10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0zM16.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z'],
+      ['编辑', 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4']
+    ];
+    const cats = defs.map(([name, icon], i) => {
+      const sel = i === 0;
+      return {
+        name, icon, checked: sel ? 'true' : 'false',
+        bg: sel ? accent : 'var(--card)', ink: sel ? '#FFFFFF' : 'var(--label2)',
+        labelColor: sel ? 'var(--label)' : 'var(--label2)', weight: sel ? 600 : 400
+      };
+    });
+    const names = { del: '删除一位', '完成': '保存这一笔' };
+    const keys = ['1', '2', '3', 'del', '4', '5', '6', '+', '7', '8', '9', '−', '.', '0', '完成'].map((k) => ({
+      label: k, isDel: k === 'del', isText: k !== 'del', aria: names[k] ?? k,
+      bg: k === '完成' ? accent : 'var(--key)',
+      color: k === '完成' ? '#FFFFFF' : (k === '+' || k === '−' ? accentText : 'var(--label)'),
+      span: k === '完成' ? 'span 2' : 'auto',
+      size: k === '完成' ? '18px' : '24px', weight: k === '完成' ? 600 : 500
+    }));
+    return { theme: dark ? 'dark' : '', accent, accentText, templates, cats, keys, selIcon: P.food };
+  }
+}
+</script>
+</body>
+</html>

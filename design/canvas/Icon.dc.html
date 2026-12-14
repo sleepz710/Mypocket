@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MyPocket · 图标对比</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4A4EAE}a:hover{color:#33368A}
+</style>
+</helmet>
+<div style="width: 640px; height: 520px; box-sizing: border-box; padding: 36px 44px; background: #FFFFFF; color: #000000; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'PingFang SC', 'Noto Sans SC', sans-serif; display: flex; flex-direction: column; gap: 28px; -webkit-font-smoothing: antialiased">
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">GPT 版</h2>
+      <img src="/_blob/05266622b755b00536b9ed977d9fd157" alt="GPT 版图标：口袋里插着一枚立体金币，周围有星星" style="width: 160px; height: 160px; border-radius: 36px; display: block; box-shadow: 0 10px 26px rgba(0,0,0,.14)">
+      <p style="margin: 0; font-size: 13px; line-height: 18px; color: #6C6C70">插画风：渐变底、三颗星星、立体金币、整圈缝线</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">简化版</h2>
+      <div role="img" aria-label="简化版图标：鸢尾蓝底，白色口袋里露出一枚平面金币" style="width: 160px; height: 160px; border-radius: 36px; background: {{accent}}; display: grid; place-items: center; box-shadow: inset 0 2px 0 rgba(255,255,255,.3), inset 0 -4px 10px rgba(0,0,0,.14), 0 10px 26px rgba(0,0,0,.14)">
+        <svg width="160" height="160" viewBox="0 4 100 100" aria-hidden="true"><path d="{{lip}}" fill="{{lipColor}}"></path><circle cx="55" cy="36" r="17" fill="#F0B65E"></circle><circle cx="55" cy="36" r="13" fill="none" stroke="#D9963E" stroke-width="1.6"></circle><path d="{{yen}}" fill="none" stroke="#B8741E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{pocket}}" fill="#FFFFFF"></path><path d="{{stitch}}" fill="none" stroke="{{accent}}" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"></path></svg>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 18px; color: #6C6C70">去掉星星，金币做平，缝线减淡，只保留口袋加金币的轮廓</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600">主屏上的实际大小</h2>
+    <div style="height: 128px; border-radius: 24px; background: #23242B; display: flex; align-items: center; gap: 40px; padding: 0 32px">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <img src="/_blob/05266622b755b00536b9ed977d9fd157" alt="GPT 版图标，主屏大小" style="width: 60px; height: 60px; border-radius: 14px; display: block">
+        <span style="font-size: 11px; line-height: 14px; color: #FFFFFF">MyPocket</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <div role="img" aria-label="简化版图标，主屏大小" style="width: 60px; height: 60px; border-radius: 14px; background: {{accent}}; display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.3)">
+          <svg width="60" height="60" viewBox="0 4 100 100" aria-hidden="true"><path d="{{lip}}" fill="{{lipColor}}"></path><circle cx="55" cy="36" r="17" fill="#F0B65E"></circle><circle cx="55" cy="36" r="13" fill="none" stroke="#D9963E" stroke-width="1.6"></circle><path d="{{yen}}" fill="none" stroke="#B8741E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{pocket}}" fill="#FFFFFF"></path><path d="{{stitch}}" fill="none" stroke="{{accent}}" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"></path></svg>
+        </div>
+        <span style="font-size: 11px; line-height: 14px; color: #FFFFFF">MyPocket</span>
+      </div>
+      <p style="margin: 0 0 0 8px; font-size: 13px; line-height: 19px; color: #C7C7CC; max-width: 230px">左边是 GPT 版，右边是简化版。缩到这个大小后，星星和缝线基本看不清。</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6266C8","options":["#6266C8","#5B5F66","#BF7F52","#5E8C74","#B06F7D"]},"$preview":{"width":640,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#6266C8';
+    const darken = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
+    return {
+      accent,
+      lipColor: darken(accent, 0.25),
+      lip: 'M22 44Q50 37 78 44L78 50L22 50Z',
+      yen: 'M49 29L55 36L61 29M50 37H60M50 41.5H60M55 36V46',
+      pocket: 'M21 46Q50 53 79 46L77 71Q76 78 69 81.5L54 88Q50 89.8 46 88L31 81.5Q24 78 23 71Z',
+      stitch: 'M28 55L29.5 70Q30 75 35 77.5L48 83.5Q50 84.4 52 83.5L65 77.5Q70 75 70.5 70L72 55'
+    };
+  }
+}
+</script>
+</body>
+</html>

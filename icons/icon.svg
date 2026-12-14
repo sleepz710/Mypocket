@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" role="img" aria-label="MyPocket">
+  <defs>
+    <linearGradient id="mpbg" x1="0" y1="0" x2="0.46" y2="1"><stop offset="0" stop-color="#a5abff"/><stop offset="0.44" stop-color="#6968f0"/><stop offset="1" stop-color="#413bca"/></linearGradient>
+    <linearGradient id="mpedge" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#aaa6ff"/><stop offset="1" stop-color="#413bca"/></linearGradient>
+    <linearGradient id="mpgold" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#fff5b1"/><stop offset="0.28" stop-color="#ffdb66"/><stop offset="0.7" stop-color="#ffb631"/><stop offset="1" stop-color="#f5850e"/></linearGradient>
+    <linearGradient id="mprim" x1="0" y1="0" x2="0.85" y2="0.62"><stop offset="0" stop-color="#fffdde"/><stop offset="0.25" stop-color="#fff8b0"/><stop offset="0.52" stop-color="#ffdb60"/><stop offset="0.8" stop-color="#ffb03a"/><stop offset="1" stop-color="#ffeb85"/></linearGradient>
+    <linearGradient id="mpfront" x1="0" y1="0" x2="0.27" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f8f9ff"/><stop offset="1" stop-color="#d5dcff"/></linearGradient>
+    <linearGradient id="mptrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e5ff"/><stop offset="1" stop-color="#a0a7f5"/></linearGradient>
+    <radialGradient id="mpglow" cx=".32" cy="0" r=".9"><stop stop-color="white" stop-opacity=".21"/><stop offset=".75" stop-color="white" stop-opacity="0"/></radialGradient>
+    <filter id="mpsoft" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="mpcontact" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="2.4"/></filter>
+    <clipPath id="mpcut"><circle cx="0" cy="0" r="38.5"/></clipPath>
+  </defs>
+  <g>
+    <path d="M128 1C182 1 209 1 230 18Q238 24 244 34C255 52 255 79 255 128S255 204 244 222Q238 232 230 238C209 255 182 255 128 255S47 255 26 238Q18 232 12 222C1 204 1 177 1 128S1 52 12 34Q18 24 26 18C47 1 74 1 128 1Z" fill="url(#mpbg)"/><path d="M128 1C182 1 209 1 230 18Q238 24 244 34C255 52 255 79 255 128S255 204 244 222Q238 232 230 238C209 255 182 255 128 255S47 255 26 238Q18 232 12 222C1 204 1 177 1 128S1 52 12 34Q18 24 26 18C47 1 74 1 128 1Z" fill="url(#mpglow)"/>
+    <path d="M128 1C182 1 209 1 230 18Q238 24 244 34C255 52 255 79 255 128S255 204 244 222Q238 232 230 238C209 255 182 255 128 255S47 255 26 238Q18 232 12 222C1 204 1 177 1 128S1 52 12 34Q18 24 26 18C47 1 74 1 128 1Z" transform="translate(1 1) scale(.992)" fill="none" stroke="url(#mpedge)" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M53 103Q52 88 67 93Q126 116 189 93Q204 88 203 103L200 157C199 175 194 183 179 191L143 209Q128 216 113 209L77 191C62 183 57 175 56 157Z" transform="translate(1 10)" fill="#413bca" filter="url(#mpsoft)" opacity=".92"/>
+  </g>
+  <g fill="#fff">
+    <path d="M0 -15Q1.6 -1.8 13 0Q1.6 1.8 0 15Q-1.6 1.8 -13 0Q-1.6 -1.8 0 -15" transform="translate(68 65) scale(.89)"/>
+    <path d="M0 -15Q1.6 -1.8 13 0Q1.6 1.8 0 15Q-1.6 1.8 -13 0Q-1.6 -1.8 0 -15" opacity=".65" transform="translate(86 44) scale(.39)"/>
+    <path d="M0 -15Q1.6 -1.8 13 0Q1.6 1.8 0 15Q-1.6 1.8 -13 0Q-1.6 -1.8 0 -15" opacity=".85" transform="translate(206 81) scale(.55)"/>
+  </g>
+  <path d="M53 101Q52 87 74 86Q128 83 182 86Q204 87 203 101L181 131H74Z" fill="#413bca"/>
+  <g transform="translate(142 87) rotate(13)">
+    <circle r="47" cy="5" fill="#413bca" opacity=".5" filter="url(#mpcontact)"/>
+    <circle r="47" cy="3.6" fill="#e68815"/>
+    <circle r="47" fill="url(#mprim)" stroke="#ffeeb1" stroke-width="1.4"/>
+    <circle r="39.6" fill="#ec9a19" stroke="#fff2a0" stroke-width="1.1"/>
+    <circle r="38.6" cy="1.5" fill="url(#mpgold)"/>
+    <path d="M-59 15L-4 -58L18 -59L-37 20Z" clip-path="url(#mpcut)" fill="#fff" opacity=".18"/>
+    <g fill="none" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -4)">
+      <path d="M-16 -18L0 0L16 -18M-14 0H14M-13 10H13M0 0V20" stroke="#ffe894" transform="translate(0 1.5)"/>
+      <path d="M-16 -18L0 0L16 -18M-14 0H14M-13 10H13M0 0V20" stroke="#e69011"/>
+      <path d="M-16 -18L0 0L16 -18M-14 0H14M-13 10H13M0 0V20" stroke="#d27802" stroke-width="2" opacity=".24" transform="translate(0 -1.5)"/>
+    </g>
+  </g>
+  <path d="M53 103Q52 88 67 93Q126 116 189 93Q204 88 203 103L200 157C199 175 194 183 179 191L143 209Q128 216 113 209L77 191C62 183 57 175 56 157Z" transform="translate(0 4)" fill="#413bca" opacity=".45" filter="url(#mpcontact)"/>
+  <path d="M53 103Q52 88 67 93Q126 116 189 93Q204 88 203 103L200 157C199 175 194 183 179 191L143 209Q128 216 113 209L77 191C62 183 57 175 56 157Z" transform="translate(0 2.5)" fill="url(#mptrim)"/>
+  <path d="M53 103Q52 88 67 93Q126 116 189 93Q204 88 203 103L200 157C199 175 194 183 179 191L143 209Q128 216 113 209L77 191C62 183 57 175 56 157Z" fill="url(#mpfront)"/>
+  <path d="M54 103Q53 89 67 94Q126 117 189 94Q202 89 202 103" stroke="#fff" stroke-opacity="0.92" stroke-width="2.4" fill="none"/>
+  <path d="M66.5 112L69 156Q69 172 83 179L118 197Q128 202 138 197L173 179Q187 172 187 156L189.5 112" fill="none" stroke="#6968f0" stroke-opacity="0.56" stroke-width="3.2" stroke-dasharray="6.2 7.3" stroke-linecap="round"/>
+  </svg>

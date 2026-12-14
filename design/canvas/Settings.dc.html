@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MyPocket · 设置</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.t{--bg:#F5F5F8;--card:#FFFFFF;--label:#000000;--label2:#6C6C70;--label3:rgba(60,60,67,.35);--sep:rgba(60,60,67,.14);--fill:rgba(120,120,128,.16);--danger:#D70015;--glass:rgba(250,250,252,.76);--edge:rgba(0,0,0,.1);--hi:rgba(255,255,255,.95)}
+.t.dark{--bg:#000000;--card:#1C1C1E;--label:#FFFFFF;--label2:#AEAEB2;--label3:rgba(235,235,245,.35);--sep:rgba(84,84,88,.6);--fill:rgba(120,120,128,.32);--danger:#FF6961;--glass:rgba(44,44,48,.72);--edge:rgba(0,0,0,.6);--hi:rgba(255,255,255,.22)}
+.glass{background:var(--glass);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 0 0 .5px var(--edge),inset 0 1px 0 var(--hi),0 4px 14px rgba(0,0,0,.07)}
+.num{font-family:ui-rounded,'SF Pro Rounded',-apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="t {{theme}}" style="width: 390px; height: 1100px; position: relative; overflow: hidden; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'PingFang SC', 'Noto Sans SC', sans-serif; -webkit-font-smoothing: antialiased">
+  <div style="padding: 62px 16px 0; display: flex; flex-direction: column; gap: 18px">
+    <h1 style="margin: 0; padding: 0 4px; font-size: 34px; line-height: 41px; font-weight: 700">设置</h1>
+
+    <sc-for list="{{sections}}" as="s" hint-placeholder-count="3">
+      <section style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; padding: 0 20px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--label2)">{{s.title}}</h2>
+        <div style="background: var(--card); border-radius: 26px; overflow: hidden">
+          <sc-for list="{{s.rows}}" as="r" hint-placeholder-count="3">
+            <div style="height: 52px; display: flex; align-items: center; gap: 12px; padding-left: 16px">
+              <span style="width: 30px; height: 30px; border-radius: 8px; background: {{r.color}}; display: grid; place-items: center; flex-shrink: 0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg>
+              </span>
+              <span style="flex: 1; align-self: stretch; display: flex; align-items: center; gap: 8px; padding-right: 16px; border-bottom: {{r.sep}}">
+                <span style="flex: 1; font-size: 17px">{{r.label}}</span>
+                <sc-if value="{{r.isValue}}" hint-placeholder-val="{{ true }}">
+                  <span class="num" style="font-size: 17px; color: var(--label2)">{{r.value}}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--label3)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+                </sc-if>
+                <sc-if value="{{r.isToggle}}" hint-placeholder-val="{{ false }}">
+                  <button role="switch" aria-checked="{{r.on}}" aria-label="{{r.label}}" style="width: 58px; height: 30px; border-radius: 15px; background: {{r.track}}; padding: 2px; box-sizing: border-box; display: flex; justify-content: {{r.knob}}">
+                    <span style="width: 36px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,.2)"></span>
+                  </button>
+                </sc-if>
+                <sc-if value="{{r.isSwatch}}" hint-placeholder-val="{{ false }}">
+                  <span role="radiogroup" aria-label="主题色" style="display: flex; gap: 10px">
+                    <sc-for list="{{swatches}}" as="w" hint-placeholder-count="5">
+                      <button role="radio" aria-checked="{{w.checked}}" aria-label="{{w.name}}" style="width: 22px; height: 22px; border-radius: 11px; background: {{w.hex}}; box-shadow: {{w.ring}}"></button>
+                    </sc-for>
+                  </span>
+                </sc-if>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; padding: 0 20px; font-size: 13px; line-height: 18px; color: var(--label2)">{{s.footer}}</p>
+      </section>
+    </sc-for>
+
+    <button style="height: 52px; border-radius: 26px; background: var(--card); font-size: 17px; color: var(--danger)">清空所有数据</button>
+    <p class="num" style="margin: 0; text-align: center; font-size: 13px; line-height: 18px; color: var(--label2)">MyPocket 1.0 · 已记 1,284 笔</p>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 100px; background: linear-gradient(180deg, transparent, var(--bg)); opacity: 0.6; pointer-events: none"></div>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; align-items: center; gap: 12px">
+    <nav class="glass" aria-label="主导航" style="flex: 1; height: 60px; border-radius: 30px; padding: 4px; box-sizing: border-box; display: flex">
+      <a href="Main.dc.html" style="flex: 1; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--label); font-size: 10px; line-height: 12px; font-weight: 500">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10M4.8 6.5h.01M4.8 12h.01M4.8 17.5h.01"></path></svg>明细
+      </a>
+      <a href="Stats.dc.html" style="flex: 1; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--label); font-size: 10px; line-height: 12px; font-weight: 500">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.5 19.5v-6M12 19.5V5M18.5 19.5v-9.5"></path></svg>统计
+      </a>
+      <a href="Settings.dc.html" aria-current="page" style="flex: 1; border-radius: 26px; background: var(--fill); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: {{accentText}}; font-size: 10px; line-height: 12px; font-weight: 600">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7.6" stroke-width="3.4" stroke-dasharray="3 2.97"></circle><circle cx="12" cy="12" r="5.4" stroke-width="2"></circle><circle cx="12" cy="12" r="1.8" stroke-width="1.6"></circle></svg>设置
+      </a>
+    </nav>
+    <a href="Entry.dc.html" aria-label="记一笔，长按弹出常用模板" style="width: 60px; height: 60px; border-radius: 30px; flex-shrink: 0; background: {{accent}}; color: #FFFFFF; display: grid; place-items: center; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.4), 0 4px 14px rgba(0,0,0,.14)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6266C8","options":["#6266C8","#5B5F66","#BF7F52","#5E8C74","#B06F7D"]},"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const accent = this.props.accent ?? '#6266C8';
+    const lighten = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
+    const textOf = { '#6266C8': '#6266C8', '#5B5F66': '#5B5F66', '#BF7F52': '#9A5F37', '#5E8C74': '#4A7560', '#B06F7D': '#8E5361' };
+    const row = (label, color, icon, kind, value) => ({
+      label, color, icon, value: value ?? '',
+      isValue: kind === 'value', isToggle: kind === 'on' || kind === 'off', isSwatch: kind === 'swatch',
+      on: kind === 'on' ? 'true' : 'false', track: kind === 'on' ? '#1F7A61' : 'var(--fill)', knob: kind === 'on' ? 'flex-end' : 'flex-start'
+    });
+    const sections = [
+      { title: '记账', footer: '打开 App 直接弹出记账键盘，记完自动收起。', rows: [
+        row('月预算', '#6266C8', 'M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3.5M4 7.5V17a2 2 0 0 0 2 2h14V8.5H6.5A2.5 2.5 0 0 1 4 7.5zM16 13.8h.01', 'value', '¥5,000'),
+        row('分类管理', '#BF7F52', 'M4 4h7l9 9-7 7-9-9zM8 8h.01', 'value', '20 个'),
+        row('快捷模板', '#5E8C74', 'M13 3L5 14h6l-1 7 8-11h-6z', 'value', '4 个'),
+        row('打开即记一笔', '#5B5F66', 'M12 5v14M5 12h14', 'on')
+      ] },
+      { title: '外观与隐私', footer: '首页点眼睛图标也能随时隐藏金额。', rows: [
+        row('主题色', '#B06F7D', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6c0-1.2-1-1.4-1-2.4c0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.2-4-7.5-9-7.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01', 'swatch'),
+        row('深色模式', '#48484A', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', 'value', '跟随系统'),
+        row('打开时隐藏金额', '#47658C', 'M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.6 3.3M6.6 6.6C3.9 8.3 2.5 12 2.5 12S6 18 12 18c1.7 0 3.2-.5 4.4-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2', 'off')
+      ] },
+      { title: '数据', footer: '数据只保存在这台 iPhone 上。换手机前，先导出一份备份。', rows: [
+        row('导出备份', '#47658C', 'M12 14V3M8 7l4-4 4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7', 'value', '3 天前'),
+        row('导入备份', '#5E8C74', 'M12 3v11M8 10l4 4 4-4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5', 'value'),
+        row('导出 CSV 表格', '#7A6230', 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14', 'value'),
+        row('备份提醒', '#BF7F52', 'M12 3a6 6 0 0 0-6 6c0 5-2 6.5-2 6.5h16S18 14 18 9a6 6 0 0 0-6-6zM10 19.5a2 2 0 0 0 4 0', 'value', '每周')
+      ] }
+    ];
+    sections.forEach((s) => s.rows.forEach((r, i) => { r.sep = i < s.rows.length - 1 ? '0.5px solid var(--sep)' : '0 solid transparent'; }));
+    const swatches = [['鸢尾蓝', '#6266C8'], ['石墨', '#5B5F66'], ['杏色', '#BF7F52'], ['鼠尾草', '#5E8C74'], ['雾玫瑰', '#B06F7D']].map(([name, hex]) => {
+      const on = hex.toLowerCase() === accent.toLowerCase();
+      return { name, hex, checked: on ? 'true' : 'false', ring: on ? `0 0 0 2px var(--card), 0 0 0 4px ${hex}` : 'none' };
+    });
+    return { theme: dark ? 'dark' : '', accent, accentText: dark ? lighten(accent, 0.45) : (textOf[accent.toUpperCase()] ?? accent), sections, swatches };
+  }
+}
+</script>
+</body>
+</html>

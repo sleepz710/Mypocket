@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MyPocket · 配色与字体</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4A4EAE}a:hover{color:#33368A}
+.num{font-family:ui-rounded,'SF Pro Rounded',-apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 760px; height: 500px; box-sizing: border-box; padding: 36px 44px; background: #FFFFFF; color: #000000; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'PingFang SC', 'Noto Sans SC', sans-serif; display: flex; gap: 40px; -webkit-font-smoothing: antialiased">
+  <div style="width: 320px; display: flex; flex-direction: column; gap: 28px">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">主题色 <span style="font-weight: 400; color: #6C6C70">设置里五选一</span></h2>
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{themes}}" as="t" hint-placeholder-count="5">
+          <div style="width: 58px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <span style="width: 44px; height: 44px; border-radius: 22px; background: {{t.hex}}"></span>
+            <span style="font-size: 13px; line-height: 18px">{{t.name}}</span>
+            <span class="num" style="font-size: 11px; line-height: 14px; color: #6C6C70">{{t.hex}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">分类色 <span style="font-weight: 400; color: #6C6C70">6 种低饱和，只用在明细和统计</span></h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px">
+        <sc-for list="{{hues}}" as="h" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 36px; height: 36px; border-radius: 11px; background: {{h.tint}}; display: grid; place-items: center; flex-shrink: 0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{h.ink}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{h.icon}}"></path></svg>
+            </span>
+            <span style="display: flex; flex-direction: column">
+              <span style="font-size: 15px; line-height: 20px">{{h.name}}</span>
+              <span style="font-size: 12px; line-height: 16px; color: #6C6C70">{{h.use}}</span>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+    <section style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0 0 6px; font-size: 17px; line-height: 22px; font-weight: 600">基础色 <span style="font-weight: 400; color: #6C6C70">浅色 / 深色</span></h2>
+      <sc-for list="{{base}}" as="c" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 12px; height: 32px">
+          <span style="display: flex; gap: 4px">
+            <span style="width: 28px; height: 28px; border-radius: 8px; background: {{c.light}}; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.15)"></span>
+            <span style="width: 28px; height: 28px; border-radius: 8px; background: {{c.dark}}; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.15)"></span>
+          </span>
+          <span style="width: 64px; font-size: 15px">{{c.name}}</span>
+          <span class="num" style="font-size: 13px; color: #6C6C70">{{c.light}} / {{c.dark}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0 0 6px; font-size: 17px; line-height: 22px; font-weight: 600">字体 <span style="font-weight: 400; color: #6C6C70">SF Pro / 苹方</span></h2>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: .5px solid rgba(60,60,67,.16); padding-bottom: 4px">
+        <span style="font-size: 30px; line-height: 38px; font-weight: 700">明细</span>
+        <span style="font-size: 13px; color: #6C6C70">大标题 34 粗体</span>
+      </div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: .5px solid rgba(60,60,67,.16); padding: 2px 0 4px">
+        <span class="num" style="font-size: 30px; line-height: 38px; font-weight: 700">¥3,482.50</span>
+        <span style="font-size: 13px; color: #6C6C70">金额 圆体等宽</span>
+      </div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; padding-top: 4px">
+        <span style="font-size: 17px; line-height: 22px">和朋友吃火锅 <span class="num" style="font-size: 13px; color: #6C6C70">餐饮 · 19:25</span></span>
+        <span style="font-size: 13px; color: #6C6C70">正文 17 / 说明 13</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const themes = [['鸢尾蓝', '#6266C8'], ['石墨', '#5B5F66'], ['杏色', '#BF7F52'], ['鼠尾草', '#5E8C74'], ['雾玫瑰', '#B06F7D']].map(([name, hex]) => ({ name, hex }));
+    const hues = [
+      ['杏', '餐饮 · 人情', '201,138,94', '#9A5F37', 'M7 3v6.5M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2 1.2-3 3.5-3 6.5V13h3'],
+      ['麦', '饮品 · 居住', '184,154,92', '#7A6230', 'M6 8h12l-1.3 11.1A2 2 0 0 1 14.7 21H9.3a2 2 0 0 1-2-1.9L6 8zM5 8h14M12 8l1.5-5H17'],
+      ['雾蓝', '交通 · 通讯 · 学习', '98,128,168', '#47658C', 'M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 10h14M8.5 13.5h.01M15.5 13.5h.01M8.5 17L6.5 21M15.5 17l2 4'],
+      ['鼠尾草', '日用 · 运动 · 旅行', '110,154,130', '#4A7560', 'M3 4h2.2l2.3 10.5h10l2-7.5H6.2M8 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM15.5 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z'],
+      ['雾玫瑰', '购物 · 娱乐 · 医疗', '185,122,134', '#8E5361', 'M5 8h14l-1 12.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8L5 8zM9 10V7a3 3 0 0 1 6 0v3'],
+      ['石墨', '其他', '110,113,120', '#50535A', 'M4.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0zM10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0zM16.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z']
+    ].map(([name, use, rgb, ink, icon]) => ({ name, use, ink, icon, tint: `rgba(${rgb},0.16)` }));
+    const base = [
+      { name: '背景', light: '#F5F5F8', dark: '#000000' },
+      { name: '卡片', light: '#FFFFFF', dark: '#1C1C1E' },
+      { name: '收入', light: '#1F7A61', dark: '#4CC79F' },
+      { name: '次要文字', light: '#6C6C70', dark: '#AEAEB2' },
+      { name: '删除', light: '#D70015', dark: '#FF6961' }
+    ];
+    return { themes, hues, base };
+  }
+}
+</script>
+</body>
+</html>

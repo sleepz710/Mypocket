@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MyPocket · 统计</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.t{--bg:#F5F5F8;--card:#FFFFFF;--label:#000000;--label2:#6C6C70;--sep:rgba(60,60,67,.14);--fill:rgba(120,120,128,.13);--glass:rgba(250,250,252,.76);--edge:rgba(0,0,0,.1);--hi:rgba(255,255,255,.95)}
+.t.dark{--bg:#000000;--card:#1C1C1E;--label:#FFFFFF;--label2:#AEAEB2;--sep:rgba(84,84,88,.6);--fill:rgba(120,120,128,.3);--glass:rgba(44,44,48,.72);--edge:rgba(0,0,0,.6);--hi:rgba(255,255,255,.22)}
+.glass{background:var(--glass);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 0 0 .5px var(--edge),inset 0 1px 0 var(--hi),0 4px 14px rgba(0,0,0,.07)}
+.num{font-family:ui-rounded,'SF Pro Rounded',-apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="t {{theme}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--label); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'PingFang SC', 'Noto Sans SC', sans-serif; -webkit-font-smoothing: antialiased">
+  <div style="padding: 62px 16px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px">
+      <h1 style="margin: 0; font-size: 34px; line-height: 41px; font-weight: 700">统计</h1>
+      <div class="glass" style="height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 4px">
+        <button aria-label="上个月" style="width: 32px; height: 36px; display: grid; place-items: center">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </button>
+        <span style="font-size: 15px; font-weight: 600; padding: 0 2px">12月</span>
+        <button aria-label="下个月" style="width: 32px; height: 36px; display: grid; place-items: center; color: var(--label2)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div role="group" aria-label="类型" style="height: 36px; border-radius: 18px; background: var(--fill); padding: 2px; box-sizing: border-box; display: flex">
+      <button aria-pressed="true" style="flex: 1; border-radius: 16px; background: var(--card); box-shadow: 0 2px 6px rgba(0,0,0,.1); font-size: 15px; font-weight: 600">支出</button>
+      <button aria-pressed="false" style="flex: 1; border-radius: 16px; font-size: 15px; font-weight: 500">收入</button>
+    </div>
+
+    <div style="background: var(--card); border-radius: 26px; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 15px; line-height: 20px; color: var(--label2)">12月支出</span>
+      <span class="num" style="font-size: 34px; line-height: 40px; font-weight: 700">¥3,482.50</span>
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: var(--label2)">
+        <span aria-hidden="true" style="width: 14px; border-top: 1.5px dashed var(--label2)"></span>
+        <span>日均 <b class="num" style="font-weight: 600; color: var(--label)">¥248.75</b></span>
+        <span>·</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+        <span>比 11 月同期少 12%</span>
+      </div>
+
+      <div role="img" aria-label="12月每日支出柱状图，12月5日最高 840 元" style="position: relative; height: 184px; margin-top: 6px">
+        <div style="position: absolute; left: {{pillLeft}}px; top: 0; width: 116px; height: 28px; border-radius: 14px; background: {{pillBg}}; color: {{accentText}}; display: grid; place-items: center; font-size: 13px; font-weight: 600; white-space: nowrap" class="num">13日 · ¥268.80</div>
+        <div style="position: absolute; left: {{colLeft}}px; bottom: 0; width: 14px; height: 146px; border-radius: 7px; background: {{pillBg}}"></div>
+        <sc-for list="{{grid}}" as="g" hint-placeholder-count="4">
+          <div style="position: absolute; left: 0; right: 34px; bottom: {{g.bottom}}px; height: 0; border-top: .5px solid var(--sep)">
+            <span class="num" style="position: absolute; left: 100%; width: 30px; text-align: right; top: -8px; font-size: 11px; line-height: 14px; color: var(--label2)">{{g.label}}</span>
+          </div>
+        </sc-for>
+        <div style="position: absolute; left: 0; right: 34px; bottom: 39px; border-top: 1.5px dashed var(--label2); opacity: .6"></div>
+        <div style="position: absolute; left: 0; right: 34px; bottom: 0; height: 140px; display: flex; align-items: flex-end">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="31">
+            <div style="flex: 1; display: flex; justify-content: center">
+              <div style="width: 6px; height: {{b.h}}px; border-radius: 3px 3px 1px 1px; background: {{b.color}}; opacity: {{b.op}}"></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="position: relative; height: 16px; margin-right: 34px">
+        <sc-for list="{{ticks}}" as="x" hint-placeholder-count="5">
+          <span style="position: absolute; left: {{x.left}}%; transform: translateX(-50%); font-size: 11px; line-height: 14px; color: var(--label2); white-space: nowrap">{{x.label}}</span>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="background: var(--card); border-radius: 26px; overflow: hidden">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 16px 16px 4px">
+        <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600">支出构成</h2>
+        <button style="font-size: 13px; color: var(--label2)">全部 8 类 ›</button>
+      </div>
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+        <button style="width: 100%; height: 60px; display: flex; align-items: center; gap: 12px; padding-left: 16px; text-align: left">
+          <span style="width: 36px; height: 36px; border-radius: 11px; background: {{c.tint}}; display: grid; place-items: center; flex-shrink: 0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{c.ink}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg>
+          </span>
+          <span style="flex: 1; align-self: stretch; min-width: 0; display: flex; align-items: center; gap: 12px; padding-right: 16px; border-bottom: {{c.sep}}">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 15px; line-height: 20px">{{c.name}} <span class="num" style="font-size: 13px; color: var(--label2)">{{c.pct}}</span></span>
+              <span style="height: 4px; border-radius: 2px; background: var(--fill); overflow: hidden">
+                <span style="display: block; width: {{c.pct}}; height: 100%; border-radius: 2px; background: {{accent}}"></span>
+              </span>
+            </span>
+            <span class="num" style="width: 76px; text-align: right; font-size: 15px; line-height: 20px; font-weight: 600">{{c.amt}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 100px; background: linear-gradient(180deg, transparent, var(--bg)); opacity: 0.6; pointer-events: none"></div>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 24px; display: flex; align-items: center; gap: 12px">
+    <nav class="glass" aria-label="主导航" style="flex: 1; height: 60px; border-radius: 30px; padding: 4px; box-sizing: border-box; display: flex">
+      <a href="Main.dc.html" style="flex: 1; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--label); font-size: 10px; line-height: 12px; font-weight: 500">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10M4.8 6.5h.01M4.8 12h.01M4.8 17.5h.01"></path></svg>明细
+      </a>
+      <a href="Stats.dc.html" aria-current="page" style="flex: 1; border-radius: 26px; background: var(--fill); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: {{accentText}}; font-size: 10px; line-height: 12px; font-weight: 600">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5.5 19.5v-6M12 19.5V5M18.5 19.5v-9.5"></path></svg>统计
+      </a>
+      <a href="Settings.dc.html" style="flex: 1; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--label); font-size: 10px; line-height: 12px; font-weight: 500">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7.6" stroke-width="3.4" stroke-dasharray="3 2.97"></circle><circle cx="12" cy="12" r="5.4" stroke-width="2"></circle><circle cx="12" cy="12" r="1.8" stroke-width="1.6"></circle></svg>设置
+      </a>
+    </nav>
+    <a href="Entry.dc.html" aria-label="记一笔，长按弹出常用模板" style="width: 60px; height: 60px; border-radius: 30px; flex-shrink: 0; background: {{accent}}; color: #FFFFFF; display: grid; place-items: center; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.4), 0 4px 14px rgba(0,0,0,.14)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6266C8","options":["#6266C8","#5B5F66","#BF7F52","#5E8C74","#B06F7D"]},"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const accent = this.props.accent ?? '#6266C8';
+    const lighten = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
+    const textOf = { '#6266C8': '#6266C8', '#5B5F66': '#5B5F66', '#BF7F52': '#9A5F37', '#5E8C74': '#4A7560', '#B06F7D': '#8E5361' };
+    const rgb = [1, 3, 5].map((i) => parseInt(accent.slice(i, i + 2), 16)).join(',');
+    const daily = [186.4, 92, 412.5, 128, 840, 214.3, 75.6, 168, 98.4, 703.3, 156.2, 82.5, 268.8, 56.5];
+    const sel = 12, plotH = 140, max = 900, plotW = 292, slot = plotW / 31;
+    const bars = Array.from({ length: 31 }, (_, i) => {
+      const v = daily[i];
+      if (v === undefined) return { h: 3, color: 'var(--fill)', op: 1 };
+      return { h: Math.max(4, Math.round((v / max) * plotH * 10) / 10), color: accent, op: i === sel ? 1 : 0.38 };
+    });
+    const selX = (sel + 0.5) * slot;
+    const grid = [0, 300, 600, 900].map((v) => ({ bottom: Math.round((v / max) * plotH * 10) / 10, label: String(v) }));
+    const ticks = [1, 8, 15, 22, 29].map((d) => ({ left: ((d - 0.5) / 31) * 100, label: d + '日' }));
+    const hue = {
+      apricot: ['201,138,94', '#9A5F37', '#E3AE88'], sage: ['110,154,130', '#4A7560', '#9DC7AF'],
+      mist: ['98,128,168', '#47658C', '#9DB6D6'], rose: ['185,122,134', '#8E5361', '#DDA6B1'],
+      graphite: ['110,113,120', '#50535A', '#B4B7BE']
+    };
+    const defs = [
+      ['餐饮', '1,286.40', '36.9%', 'apricot', 'M7 3v6.5M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2 1.2-3 3.5-3 6.5V13h3'],
+      ['购物', '840.00', '24.1%', 'rose', 'M5 8h14l-1 12.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8L5 8zM9 10V7a3 3 0 0 1 6 0v3'],
+      ['日用', '703.30', '20.2%', 'sage', 'M3 4h2.2l2.3 10.5h10l2-7.5H6.2M8 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM15.5 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z'],
+      ['交通', '268.60', '7.7%', 'mist', 'M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 10h14M8.5 13.5h.01M15.5 13.5h.01M8.5 17L6.5 21M15.5 17l2 4'],
+      ['娱乐', '196.40', '5.6%', 'rose', 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V7zM14.5 5v2M14.5 11v2M14.5 17v2'],
+      ['其他 3 类', '187.80', '5.4%', 'graphite', 'M4.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0zM10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0zM16.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z']
+    ];
+    const cats = defs.map(([name, amt, pct, h, icon], i) => ({
+      name, amt, pct, icon,
+      tint: `rgba(${hue[h][0]},${dark ? 0.24 : 0.16})`, ink: dark ? hue[h][2] : hue[h][1],
+      sep: i < defs.length - 1 ? '0.5px solid var(--sep)' : '0 solid transparent'
+    }));
+    return {
+      theme: dark ? 'dark' : '', accent, accentText: dark ? lighten(accent, 0.45) : (textOf[accent.toUpperCase()] ?? accent),
+      pillBg: `rgba(${rgb},${dark ? 0.26 : 0.12})`,
+      bars, grid, ticks, cats,
+      pillLeft: Math.round(Math.min(Math.max(selX - 58, 0), plotW - 116)), colLeft: Math.round(selX - 7)
+    };
+  }
+}
+</script>
+</body>
+</html>
