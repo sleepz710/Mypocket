@@ -4,6 +4,7 @@ import { haptic } from './haptic.js';
 import { openEntry } from './entry.js';
 import { renderTemplates } from './templates.js';
 import { mountDetails } from './details.js';
+import { mountStats } from './stats.js';
 import { setPrivacy } from './privacy.js';
 
 await load();
@@ -31,8 +32,10 @@ function selectPage(id) {
     if (selected) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
+  if (id === 'stats') renderStats();
 }
 
+const renderStats = mountStats(document.querySelector('#stats'));
 selectPage('details');
 mountDetails(document.querySelector('#details'));
 nav.onclick = event => {

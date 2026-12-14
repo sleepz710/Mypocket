@@ -4,7 +4,7 @@ const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximum
 
 // 记一笔 Sheet 里不受隐私模式影响：输入时必须看清金额。
 export function plainAmount(cents, prefix = '') {
-  return prefix + money.format(cents / 100);
+  return (cents < 0 ? '-' : '') + prefix + money.format(Math.abs(cents) / 100);
 }
 
 export function formatAmount(cents, prefix = '') {
