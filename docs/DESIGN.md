@@ -137,7 +137,7 @@ box-shadow: 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-hi), 0 4px 1
 
 ## 动效
 
-曲线和时长统一在 `css/tokens.css` 定义。`--spring` 最大回弹 1.4%，`--spring-snappy` 最大回弹 1.2%，`--ease-out` 无回弹。只动画 transform 和 opacity，圆角和按压底色直接切换。开启「减弱动态效果」后关闭自定义动画，拖动仍跟手。
+曲线和时长统一在 `css/tokens.css` 定义，只用 `cubic-bezier()`：Safari 对 `linear()` 曲线不做硬件加速，动画会掉到 30～60 帧。`--spring` 是 iOS Sheet 式的无回弹减速，`--spring-snappy` 最大回弹约 1.3%，`--ease-out` 无回弹。只动画 transform 和 opacity，圆角和按压底色直接切换。开启「减弱动态效果」后关闭自定义动画，拖动仍跟手。
 
 | 操作 | 曲线 | 时长 |
 |---|---|---|
@@ -151,7 +151,7 @@ box-shadow: 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-hi), 0 4px 1
 | 按下按钮、数字键、玻璃圆钮，松手恢复 | `--ease-out` / `--spring-snappy` | 80 / 280ms |
 | 保存时金额轻缩再恢复、无效输入抖动 | `--ease-out` | 160 / 280ms |
 
-Sheet 下拉超过 100px，或下拉至少 12px 且末段速度达到 0.65px/ms 时关闭。关闭开始即释放模态层。各 Tab 独立记住滚动位置，切页时底栏固定。
+Sheet 内容在顶部时，从面板任何位置往下拉都会拖动整个 Sheet（排序把手除外；横向滑动和内容还能往上滚时交给浏览器）。下拉超过 100px，或下拉至少 12px 且末段速度达到 0.65px/ms 时关闭。页面根节点禁止回弹，Sheet 里的滑动不会带动背后的页面。关闭开始即释放模态层。各 Tab 独立记住滚动位置，切页时底栏固定。
 
 ## 图标
 

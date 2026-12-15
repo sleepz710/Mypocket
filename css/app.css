@@ -3,6 +3,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html { overscroll-behavior: none; }
+
 html, body {
   margin: 0;
   min-height: 100%;
@@ -226,7 +228,8 @@ body:has(.sheet-layer.shown) :is(#app, .dock) {
   box-shadow: 0 -2px 24px rgba(var(--shadow), .14);
   padding: 8px 16px max(22px, env(safe-area-inset-bottom) - 8px);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* 滚到顶再往下拉交给拖动关闭，不要内容自己回弹 */
+  overscroll-behavior: none;
   transform: translateY(calc(100% + 32px));
   transition: transform var(--duration-close) var(--ease-out);
 }
