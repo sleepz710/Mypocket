@@ -1,7 +1,6 @@
 import { data, replaceAll, saveSettings } from './store.js';
 import { defaultSettings } from './defaults.js';
 import { today } from './format.js';
-import { haptic } from './haptic.js';
 import { shareFile } from './share.js';
 
 export async function exportBackup() {
@@ -72,7 +71,6 @@ picker.onchange = async () => {
   const settings = { ...defaultSettings(), ...backup.settings, key: 'settings', schemaVersion: 2 };
   const { categories, templates, recurrings, records } = backup;
   await replaceAll({ settings, categories, templates, recurrings, records });
-  haptic();
 };
 
 export function importBackup() {

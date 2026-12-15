@@ -13,15 +13,21 @@ html, body {
   -webkit-text-size-adjust: 100%;
 }
 
-button {
+button, .tap {
   font: inherit;
   color: inherit;
   border: 0;
   background: none;
   padding: 0;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+
+.tap { display: inline-grid; place-items: center; vertical-align: middle; }
+.tap[aria-disabled="true"] { pointer-events: none; }
 
 input {
   font: inherit;
@@ -42,7 +48,9 @@ input {
 }
 
 #app {
-  min-height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--bg);
   padding: max(62px, env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 120px);
 }
 
@@ -56,17 +64,20 @@ input {
 
 [hidden] { display: none !important; }
 
-#app::after {
+body::after {
   content: '';
   position: fixed;
   inset: auto 0 0;
   height: 100px;
+  z-index: 1;
   background: linear-gradient(transparent, var(--bg));
   opacity: .6;
   pointer-events: none;
 }
 
 .dock {
+  z-index: 2;
+  view-transition-name: dock;
   position: fixed;
   inset: auto 16px calc(env(safe-area-inset-bottom) + 10px);
   display: flex;
@@ -74,6 +85,7 @@ input {
 }
 
 .dock nav {
+  position: relative;
   flex: 1;
   display: flex;
   height: 60px;
@@ -81,7 +93,8 @@ input {
   border-radius: 30px;
 }
 
-.dock nav button {
+.dock nav .tap {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -95,7 +108,6 @@ input {
 }
 
 .dock nav [aria-current] {
-  background: var(--fill);
   color: var(--accent-text);
   font-weight: 600;
 }
@@ -125,20 +137,22 @@ input {
 
 #toast {
   left: 50%;
+  z-index: 3;
+  view-transition-name: toast;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 32px);
   padding: 0 14px 0 18px;
 }
 
-#toast button {
+#toast .tap {
   min-width: 44px;
   height: 44px;
   color: var(--accent-text);
   font-weight: 600;
 }
 
-.menu-layer { position: fixed; inset: 0; z-index: 1; }
+.menu-layer { position: fixed; inset: 0; z-index: 4; }
 .template-menu {
   right: 16px;
   padding: 6px;
@@ -146,7 +160,7 @@ input {
   overflow-y: auto;
 }
 
-.template-menu button, .templates button {
+.template-menu .tap, .templates .tap {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -156,11 +170,11 @@ input {
   font-weight: 500;
 }
 
-.template-menu button { width: 100%; min-width: 180px; }
+.template-menu .tap { width: 100%; min-width: 180px; }
 .template-menu .num, .templates .num { margin-left: auto; color: var(--label-2); font-weight: 400; }
 .template-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
 
-html:has(.sheet-layer[open]), body:has(.sheet-layer[open]) {
+body:has(.sheet-layer[open]) #app {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -180,14 +194,30 @@ html:has(.sheet-layer[open]), body:has(.sheet-layer[open]) {
   overflow: hidden;
 }
 
-.sheet-layer::backdrop {
+.sheet-layer::backdrop { background: transparent; }
+.sheet-layer.closing { display: block; pointer-events: none; z-index: 5; }
+.sheet-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: var(--dim);
   opacity: 0;
-  transition: opacity .4s var(--ease);
+  transition: opacity var(--duration-close) var(--ease-out);
 }
 
-.sheet-layer.shown::backdrop { opacity: 1; }
-.shown .sheet { transform: translateY(0); }
+.sheet-layer.shown::before { opacity: 1; }
+#app, .dock { transition: transform var(--duration-close) var(--ease-out); }
+body:has(.sheet-layer[open], .sheet-layer.closing) { background: rgb(var(--shadow)); }
+body:has(.sheet-layer[open], .sheet-layer.closing) #app { border-radius: var(--radius-sheet); }
+body:has(.sheet-layer.shown) :is(#app, .dock) {
+  transform: scale(.96);
+  transition: transform var(--duration-open) var(--spring);
+}
+.sheet-layer.shown::before, .shown > .sheet {
+  transition-duration: var(--duration-open);
+  transition-timing-function: var(--spring);
+}
+.shown > .sheet { transform: translateY(0); }
 .sheet {
   position: absolute;
   inset: max(52px, env(safe-area-inset-top)) 8px 8px;
@@ -198,7 +228,7 @@ html:has(.sheet-layer[open]), body:has(.sheet-layer[open]) {
   overflow-y: auto;
   overscroll-behavior: contain;
   transform: translateY(calc(100% + 32px));
-  transition: transform .4s var(--ease);
+  transition: transform var(--duration-close) var(--ease-out);
 }
 
 .grabber {
@@ -220,4 +250,87 @@ html:has(.sheet-layer[open]), body:has(.sheet-layer[open]) {
   margin: 8px auto;
   border-radius: 3px;
   background: var(--grabber);
+}
+
+/* 底栏和提示条独立于页面快照，保留实时的胶囊过渡。 */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation: none; }
+::view-transition-old(dock), ::view-transition-old(toast) { display: none; }
+::view-transition-new(dock), ::view-transition-new(toast) { animation: none; mix-blend-mode: normal; }
+:root { --direction: 1; }
+:root[data-direction=previous] { --direction: -1; }
+::view-transition-old(root) {
+  animation: page-out var(--duration-close) var(--ease-out) both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: page-in var(--duration-slide) var(--spring-snappy) both;
+  mix-blend-mode: normal;
+}
+@keyframes page-in {
+  from { transform: translateX(calc(100% * var(--direction))); }
+}
+@keyframes page-out {
+  to { transform: translateX(calc(-8% * var(--direction))); opacity: 0; }
+}
+
+.dock nav::before, .segment::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  transition: transform var(--duration-slide) var(--spring-snappy);
+}
+.dock nav::before {
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: var(--radius-card);
+  background: var(--fill);
+}
+.dock nav:has(:nth-child(2)[aria-current])::before,
+.segment:has([data-value=income][aria-pressed=true])::before { transform: translateX(100%); }
+.dock nav:has(:nth-child(3)[aria-current])::before { transform: translateX(200%); }
+
+button:not(.record-content), .tap, .fields label {
+  transition: transform var(--duration-pop) var(--spring-snappy);
+}
+button.glass, .tap.glass { --press-scale: .9; }
+.dock nav .tap { --press-scale: .92; }
+button:enabled:active:not(.record-content), .tap:active, .fields label:active {
+  transform: scale(var(--press-scale, .94));
+  transition: transform var(--duration-press) var(--ease-out);
+}
+.setting-row:active, .record-content:active, .edit-row:active, .form-row:active,
+.stats-row:active, .keyboard .tap:active, .record-menu .tap:active, .template-menu .tap:active {
+  box-shadow: inset 0 0 0 52px var(--pressed);
+}
+
+#toast[inert] { opacity: 0; transition: opacity var(--duration-feedback) var(--ease-out); }
+#toast:not([inert]) { animation: toast-in var(--duration-slide) var(--spring-snappy); }
+@keyframes toast-in {
+  from { transform: translate(-50%, 16px); opacity: 0; }
+}
+.template-menu, .record-menu {
+  transform-origin: right bottom;
+  animation: menu-in var(--duration-pop) var(--spring-snappy);
+}
+@keyframes menu-in {
+  from { transform: scale(.84); opacity: 0; }
+}
+.month-in { animation: month-in var(--duration-pop) var(--spring-snappy); }
+@keyframes month-in {
+  from { transform: translateX(var(--month-offset)); opacity: .45; }
+}
+.shake { animation: shake var(--duration-pop) var(--ease-out); }
+@keyframes shake {
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  body:has(.sheet-layer) :is(#app, .dock) { transform: none; border-radius: 0; }
+  button:enabled:active:not(.record-content), .tap:active, .fields label:active { transform: none; opacity: .7; }
 }

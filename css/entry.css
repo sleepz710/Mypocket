@@ -22,7 +22,7 @@
 
 .delete { color: var(--danger); }
 .refund-title { text-align: center; font-size: 17px; font-weight: 600; }
-.segment :disabled { color: var(--label-2); opacity: .5; }
+.segment [aria-disabled="true"] { color: var(--label-2); opacity: .5; }
 .segment {
   position: relative;
   display: flex;
@@ -32,7 +32,7 @@
   background: var(--fill);
 }
 
-.segment button {
+.segment .tap {
   position: relative;
   flex: 1;
   border-radius: 16px;
@@ -40,11 +40,14 @@
   font-weight: 500;
 }
 
-.segment button::after { content: ''; position: absolute; inset: -6px 0; }
-.segment [aria-pressed=true] {
+.segment .tap::after { content: ''; position: absolute; inset: -6px 0; }
+.segment [aria-pressed=true] { font-weight: 600; }
+.segment::before {
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 2px);
+  border-radius: 16px;
   background: var(--key);
   box-shadow: 0 2px 6px rgba(var(--shadow), .1);
-  font-weight: 600;
 }
 
 .templates {
@@ -56,7 +59,7 @@
   scrollbar-width: none;
 }
 
-.templates button {
+.templates .tap {
   flex: none;
   border-block: 2px solid transparent;
   border-radius: 22px;
@@ -95,7 +98,7 @@
   overflow-y: auto;
 }
 
-.categories button {
+.categories .tap {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -106,7 +109,7 @@
 }
 
 .categories [aria-pressed=true] { color: var(--label); font-weight: 600; }
-.categories [aria-pressed=true] span, .current span:first-child, .keyboard [value="完成"] {
+.categories [aria-pressed=true] span, .current span:first-child, .keyboard [data-value="完成"] {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -134,7 +137,7 @@
   gap: 8px;
 }
 
-.keyboard button {
+.keyboard label {
   display: grid;
   place-items: center;
   height: 52px;
@@ -145,11 +148,24 @@
   box-shadow: 0 1px 0 rgba(var(--shadow), .05);
 }
 
-.keyboard [value="+"], .keyboard [value="-"] { color: var(--accent-text); }
-.keyboard [value="完成"] { grid-column: span 2; font-size: 18px; font-weight: 600; }
-.keyboard :disabled { opacity: .5; }
+.keyboard [data-value="+"], .keyboard [data-value="-"] { color: var(--accent-text); }
+.keyboard [data-value="完成"] { grid-column: span 2; font-size: 18px; font-weight: 600; }
+.keyboard [aria-disabled="true"] { opacity: .5; }
 
 .refund-info { display: grid; gap: 4px; padding: 12px 16px; border-radius: var(--radius-group); background: var(--key); font-size: 15px; }
 .refund-info div { display: flex; justify-content: space-between; gap: 12px; }
 .refund-info div:last-child { font-size: 13px; color: var(--label-2); }
 .refund-info span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.categories .pop { animation: category-pop var(--duration-pop) var(--spring-snappy); }
+@keyframes category-pop {
+  from { transform: scale(.86); }
+  48% { transform: scale(1.016); }
+}
+.amount.saved {
+  transform-origin: right center;
+  animation: saved var(--duration-feedback) var(--ease-out);
+}
+@keyframes saved {
+  40% { transform: scale(.94); opacity: .68; }
+}

@@ -1,5 +1,5 @@
 #stats { display: flex; flex-direction: column; gap: 14px; }
-#stats .segment [aria-pressed=true] { background: var(--card); }
+#stats .segment::before { background: var(--card); }
 .stats-summary, .stats-composition {
   background: var(--card);
   border-radius: var(--radius-card);
@@ -39,7 +39,7 @@
 
 .stats-pill { position: absolute; inset: 0 0 auto; display: flex; }
 .stats-pill::before { content: ''; width: calc(var(--position) - 58px); }
-.stats-pill output {
+.stats-pill span {
   flex: none;
   min-width: 116px;
   padding: 0 8px;

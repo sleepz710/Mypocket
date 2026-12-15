@@ -56,7 +56,16 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
   --font-num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --ease: cubic-bezier(.32, .72, 0, 1);
+  --spring: linear(0, .036, .125, .245, .375, .502, .619, .721, .807, .875, .927, .965, .99, 1.005, 1.012, 1.014, 1.012, 1.008, 1.004, 1.001, 1);
+  --spring-snappy: linear(0, .078, .239, .418, .582, .717, .821, .897, .948, .981, 1, 1.009, 1.012, 1.01, 1.006, 1.002, 1);
+  --ease-out: linear(0, .06, .17, .32, .49, .65, .78, .88, .95, .988, 1);
+  --duration-open: 500ms;
+  --duration-close: 300ms;
+  --duration-slide: 360ms;
+  --duration-pop: 280ms;
+  --duration-feedback: 160ms;
+  --duration-press: 80ms;
+  --pressed: rgba(var(--shadow), .12);
 }
 
 /* 其余四个主题色，加在 <html data-theme="..."> 上 */

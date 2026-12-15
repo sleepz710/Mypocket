@@ -10,7 +10,7 @@ export function openBudget() {
       <label class="form-row">每月<input class="num" inputmode="decimal" placeholder="不设预算" value="${budget ? budget / 100 : ''}"></label>
     </div>
     <p class="form-note">清空表示不设预算。</p>
-    <button class="primary">保存</button>`;
+    <label for="haptic" class="tap primary" role="button">保存</label>`;
   const input = body.querySelector('input');
   body.querySelector('.primary').onclick = () => {
     const amount = input.value.trim() ? parseAmount(input.value) : 0;

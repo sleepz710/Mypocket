@@ -99,7 +99,7 @@
 .record-actions { position: absolute; inset: 0 0 0 auto; display: flex; }
 /* 不滑动时藏起来，否则红色按钮会从分组圆角的抗锯齿边缘透出来 */
 .record-row:not(.swiping) .record-actions { visibility: hidden; }
-.record-actions button {
+.record-actions .tap {
   width: 72px;
   background: var(--swipe-edit);
   color: var(--on-accent);
@@ -107,7 +107,7 @@
   font-weight: 500;
 }
 
-.record-actions [value=delete] { background: var(--danger); }
+.record-actions [data-value=delete] { background: var(--danger); }
 .record-overlay { background: rgba(var(--shadow), .08); touch-action: none; }
 .record-menu {
   position: absolute;
@@ -117,12 +117,12 @@
   box-shadow: 0 4px 18px rgba(var(--shadow), .14);
 }
 
-.record-menu button { display: block; width: 100%; height: 44px; padding: 0 16px; text-align: left; font-size: 17px; }
-.record-menu button + button { border-top: .5px solid var(--sep); }
-.record-menu [value=delete] { color: var(--danger); }
+.record-menu .tap { display: flex; align-items: center; width: 100%; height: 44px; padding: 0 16px; text-align: left; font-size: 17px; }
+.record-menu .tap + .tap { border-top: .5px solid var(--sep); }
+.record-menu [data-value=delete] { color: var(--danger); }
 
 .record-content {
-  transition: transform .25s var(--ease);
+  transition: transform var(--duration-pop) var(--spring-snappy);
   touch-action: pan-y;
   position: absolute;
   inset: 0;

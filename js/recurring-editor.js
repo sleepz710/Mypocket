@@ -39,7 +39,7 @@ function billRow(item) {
 
 function bindKind(segment, category, item) {
   function select(kind) {
-    for (const label of segment.children) label.setAttribute('aria-pressed', label.dataset.kind === kind);
+    for (const label of segment.children) label.setAttribute('aria-pressed', label.dataset.value === kind);
     const choices = data.categories.filter(entry => entry.kind === kind && (!entry.hidden || entry.id === item?.categoryId))
       .sort((a, b) => a.order - b.order);
     category.replaceChildren(...choices.map(entry => new Option(entry.name, entry.id)));
@@ -47,8 +47,8 @@ function bindKind(segment, category, item) {
     if (!choices.length) category.add(new Option('请先启用分类', ''));
   }
   segment.onclick = event => {
-    const kind = event.target.dataset.kind;
-    if (kind && kind !== segment.querySelector('[aria-pressed=true]').dataset.kind) select(kind);
+    const kind = event.target.dataset.value;
+    if (kind && kind !== segment.querySelector('[aria-pressed=true]').dataset.value) select(kind);
   };
   select(item?.kind ?? 'expense');
 }
@@ -80,8 +80,8 @@ function openBill(item) {
   body.classList.add('recurring');
   body.innerHTML = `
     <div class="segment" role="group" aria-label="类型">
-      <label for="haptic" class="tap" role="button" data-kind="expense">支出</label>
-      <label for="haptic" class="tap" role="button" data-kind="income">收入</label>
+      <label for="haptic" class="tap" role="button" data-value="expense">支出</label>
+      <label for="haptic" class="tap" role="button" data-value="income">收入</label>
     </div>
     <div class="form-group">
       <label class="form-row">名称<input placeholder="例如 房租"></label>
@@ -117,7 +117,7 @@ function openBill(item) {
     if (!day.value) return shake(day);
     if (!start.validity.valid) return shake(start);
     const saved = saveRecurring({
-      id: item?.id, name: name.value.trim(), amount: cents, kind: body.querySelector('[aria-pressed=true]').dataset.kind,
+      id: item?.id, name: name.value.trim(), amount: cents, kind: body.querySelector('[aria-pressed=true]').dataset.value,
       categoryId: category.value, frequency: frequency.value, startDate: start.value,
       day: frequency.value === 'yearly' ? day.value.slice(-5) : Number(day.value),
       note: note.value.trim(), paused: paused.checked, order: item?.order ?? (bills().at(-1)?.order ?? -1) + 1,

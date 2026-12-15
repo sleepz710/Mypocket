@@ -7,7 +7,7 @@ export function recordRow(record, category) {
   row.className = 'record-row';
   const { kind, amount, note, time } = record;
   row.innerHTML = `
-    <div class="record-actions" inert><button value="edit">编辑</button><button value="delete">删除</button></div>
+    <div class="record-actions" inert><label for="haptic" class="tap" data-value="edit" role="button">编辑</label><label for="haptic" class="tap" data-value="delete" role="button">删除</label></div>
     <button class="record-content">
       <span class="record-icon">${icon(category.icon, 20)}</span>
       <span class="record-body">

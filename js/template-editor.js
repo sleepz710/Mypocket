@@ -2,7 +2,6 @@ import { data, saveTemplate, removeTemplate } from './store.js';
 import { parseAmount } from './calc.js';
 import { plainAmount } from './format.js';
 import { icon } from './icons.js';
-import { haptic } from './haptic.js';
 import { openEditor, shake, tile } from './editor.js';
 import { bindReorder } from './reorder.js';
 
@@ -26,8 +25,8 @@ function openTemplate(template, done) {
       <label class="form-row">分类<select>${choices.map(item => `<option value="${item.id}"></option>`).join('')}</select></label>
       <label class="form-row">备注<input placeholder="可以不填"></label>
     </div>
-    <button class="primary">保存</button>
-    ${template ? '<button class="danger-button">删除模板</button>' : ''}`;
+    <label for="haptic" class="tap primary" role="button">保存</label>
+    ${template ? '<label for="haptic" class="tap danger-button" role="button">删除模板</label>' : ''}`;
   const [name, amount, select, note] = body.querySelectorAll('input, select');
   select.querySelectorAll('option').forEach((option, index) => { option.textContent = choices[index].name; });
   name.value = template?.name ?? '';
@@ -42,14 +41,12 @@ function openTemplate(template, done) {
     if (!cents) return shake(amount);
     const order = template?.order ?? Math.max(-1, ...templates().map(item => item.order)) + 1;
     saveTemplate({ id: template?.id, name: title, amount: cents, categoryId: select.value, note: note.value.trim(), order });
-    haptic();
     close();
     done();
   };
   if (template) {
     body.querySelector('.danger-button').onclick = () => {
       removeTemplate(template.id);
-      haptic();
       close();
       done();
     };
@@ -79,12 +76,10 @@ export function openTemplates() {
   list.onclick = event => {
     const button = event.target.closest('.edit-name');
     if (!button) return;
-    haptic();
     openTemplate(data.templates.find(item => item.id === button.closest('[data-id]').dataset.id), render);
   };
   bindReorder(list, ids => {
     ids.forEach((id, order) => saveTemplate({ id, order }));
-    haptic();
     render();
   });
   create.onclick = () => openTemplate(null, render);

@@ -1,6 +1,5 @@
 import { today } from './format.js';
 import { icon } from './icons.js';
-import { haptic } from './haptic.js';
 
 export let month = today().slice(0, 7);
 const listeners = new Set();
@@ -15,8 +14,16 @@ export function shiftMonth(offset) {
   const next = today(new Date(year, number - 1 + offset, 1)).slice(0, 7);
   if (next > today().slice(0, 7)) return;
   month = next;
-  haptic();
   for (const listener of listeners) listener();
+  const page = document.querySelector('#app > section:not([hidden])');
+  page.style.setProperty('--month-offset', `${offset * 14}px`);
+  for (const block of page.querySelectorAll('.detail-summary, .day-list, .stats-summary, .stats-composition')) {
+    block.classList.add('month-in');
+    block.onanimationend = event => {
+      if (event.target === block) block.classList.remove('month-in');
+    };
+    for (const animation of block.getAnimations()) animation.currentTime = 0;
+  }
 }
 
 export function mountMonthPicker(container) {

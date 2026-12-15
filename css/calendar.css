@@ -23,7 +23,7 @@
 }
 
 .calendar > span { line-height: 24px; }
-.calendar button {
+.calendar .tap {
   position: relative;
   display: grid;
   place-items: center;
@@ -34,7 +34,7 @@
   touch-action: pan-y;
 }
 
-.calendar button span {
+.calendar .tap span {
   width: 22px;
   line-height: 22px;
   color: var(--label);

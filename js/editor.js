@@ -14,7 +14,9 @@ export function openEditor(title) {
 }
 
 export function shake(element) {
-  element.animate([0, -7, 7, -5, 5, 0].map(offset => ({ transform: `translateX(${offset}px)` })), 280);
+  element.classList.add('shake');
+  for (const animation of element.getAnimations()) animation.currentTime = 0;
+  element.onanimationend = () => element.classList.remove('shake');
 }
 
 export function tile(category, size = 18) {

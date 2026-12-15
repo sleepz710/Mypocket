@@ -25,11 +25,11 @@ function gridMarkup(byDate, peak, today) {
     const amount = expense > 0 && !amountsHidden ? shortAmount(expense) : '';
     const position = day === 1 ? `grid-column: ${first + 1};` : '';
     html += `
-      <button class="num" value="${date}" aria-pressed="false" style="${position}--heat: ${alpha}"
+      <label for="haptic" class="tap num" role="button" data-value="${date}" aria-pressed="false" style="${position}--heat: ${alpha}"
         aria-label="${monthDay(date)}${amount ? ' 支出 ' + amount : ''}${income ? ' 有收入' : ''}">
         <span class="${date === today ? 'today' : date > today ? 'future' : ''}">${day}</span>
         <small>${amount}</small>${income ? '<i></i>' : ''}
-      </button>`;
+      </label>`;
   }
   return html;
 }
@@ -53,7 +53,7 @@ function bindGrid(grid, select) {
     if (!event.isPrimary || event.button !== 0) return;
     moved = false;
     start = event;
-    (event.target.closest('button') ?? grid).setPointerCapture(event.pointerId);
+    (event.target.closest('.tap') ?? grid).setPointerCapture(event.pointerId);
   };
   grid.onpointercancel = () => { start = null; };
   grid.onpointerup = event => {
@@ -65,8 +65,8 @@ function bindGrid(grid, select) {
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) shiftMonth(dx < 0 ? 1 : -1);
   };
   grid.onclick = event => {
-    const button = event.target.closest('button');
-    if (button && !(moved && event.detail)) select(button.value);
+    const cell = event.target.closest('.tap');
+    if (cell && !(moved && event.detail)) select(cell.dataset.value);
   };
 }
 
@@ -76,7 +76,7 @@ export function mountCalendar(toggle, grid, list) {
 
   function select(date) {
     grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', false);
-    grid.querySelector(`[value="${date}"]`).setAttribute('aria-pressed', true);
+    grid.querySelector(`[data-value="${date}"]`).setAttribute('aria-pressed', true);
     renderDay(list, date, byDate.get(date));
   }
   bindGrid(grid, date => {

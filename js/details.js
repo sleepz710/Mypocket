@@ -1,7 +1,6 @@
 import { data, onChange } from './store.js';
 import { dateLabel, formatAmount, monthDay, today } from './format.js';
 import { icon } from './icons.js';
-import { haptic } from './haptic.js';
 import { bindRecordActions } from './record-actions.js';
 import { month, mountMonthPicker, onMonthChange } from './month.js';
 import { amountsHidden, onPrivacyChange, setPrivacy } from './privacy.js';
@@ -39,7 +38,7 @@ function summaryMarkup({ expense, income, balance, budget }) {
   return `
     <div>
       <div class="expense-label">本月支出
-        <button class="privacy" aria-label="${amountsHidden ? '显示金额' : '隐藏金额'}">${icon(amountsHidden ? 'hidden' : 'eye', 18, 1.9)}</button>
+        <label for="haptic" class="tap privacy" aria-label="${amountsHidden ? '显示金额' : '隐藏金额'}" role="button">${icon(amountsHidden ? 'hidden' : 'eye', 18, 1.9)}</label>
       </div>
       <div class="expense-total num">${amountsHidden ? whole : `${sign}<small>¥</small>${whole}<small>.${fraction}</small>`}</div>
     </div>
@@ -103,10 +102,9 @@ export function mountDetails(page) {
   }
 
   card.onclick = event => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('button, .tap');
     if (!button) return;
-    haptic();
-    if (button.matches('.privacy')) setPrivacy(!amountsHidden);
+    if (button.matches('.privacy')) setTimeout(() => setPrivacy(!amountsHidden));
     else document.dispatchEvent(new Event('editbudget'));
   };
   onChange(render);
