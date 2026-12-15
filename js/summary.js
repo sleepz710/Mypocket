@@ -15,6 +15,7 @@ function signedAmount(record) {
 export function summarizeMonth(records, month, monthlyBudget, today) {
   const { length, current, elapsed } = monthPeriod(month, today);
   const groups = new Map();
+  const refundSources = new Map();
   let expense = 0;
   let income = 0;
 
@@ -24,6 +25,7 @@ export function summarizeMonth(records, month, monthlyBudget, today) {
     if (!groups.has(date)) groups.set(date, { date, expense: 0, income: 0, records: [] });
     const day = groups.get(date);
     day.records.push(record);
+    if (kind === 'refund') refundSources.set(record.refundOf, null);
     if (kind === 'income') {
       day.income += amount;
       income += amount;
@@ -34,6 +36,12 @@ export function summarizeMonth(records, month, monthlyBudget, today) {
     }
   }
 
+  // 原支出可以跨月，只索引本月退款用到的记录。
+  if (refundSources.size) {
+    for (const record of records) {
+      if (!record.deleted && refundSources.has(record.id)) refundSources.set(record.id, record);
+    }
+  }
   const days = [...groups.values()].sort((first, second) => second.date.localeCompare(first.date));
   for (const day of days) {
     day.records.sort((first, second) => second.time.localeCompare(first.time) || second.createdAt - first.createdAt);
@@ -43,7 +51,7 @@ export function summarizeMonth(records, month, monthlyBudget, today) {
     limit: monthlyBudget, used: expense / monthlyBudget, progress: elapsed / length,
     remaining, daily: current ? Math.round(remaining / (length - elapsed + 1)) : null,
   };
-  return { expense, income, balance: income - expense, budget, days };
+  return { expense, income, balance: income - expense, budget, days, refundSources };
 }
 
 function composition(amounts, total) {

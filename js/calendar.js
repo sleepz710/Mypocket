@@ -34,7 +34,7 @@ function gridMarkup(byDate, peak, today) {
   return html;
 }
 
-function renderDay(list, date, day) {
+function renderDay(list, date, day, refundSources) {
   const weekday = new Date(`${date}T00:00`).getDay();
   list.innerHTML = `
     <section>
@@ -44,7 +44,7 @@ function renderDay(list, date, day) {
   if (!day) return;
   const rows = list.querySelector('.day-records');
   const categories = new Map(data.categories.map(category => [category.id, category]));
-  for (const record of day.records) rows.append(recordRow(record, categories.get(record.categoryId)));
+  for (const record of day.records) rows.append(recordRow(record, categories.get(record.categoryId), refundSources.get(record.refundOf)));
 }
 
 function bindGrid(grid, select) {
@@ -71,29 +71,30 @@ function bindGrid(grid, select) {
 }
 
 export function mountCalendar(toggle, grid, list) {
-  let picked, byDate;
+  let picked, byDate, refundSources;
   toggle.onclick = () => saveSettings({ detailsView: grid.hidden ? 'calendar' : 'list' });
 
   function select(date) {
     grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', false);
     grid.querySelector(`[data-value="${date}"]`).setAttribute('aria-pressed', true);
-    renderDay(list, date, byDate.get(date));
+    renderDay(list, date, byDate.get(date), refundSources);
   }
   bindGrid(grid, date => {
     picked = date;
     select(date);
   });
 
-  return (days, today) => {
+  return ({ days, refundSources: sources }, today) => {
     grid.hidden = data.settings.detailsView !== 'calendar';
     toggle.setAttribute('aria-label', grid.hidden ? '切换到日历' : '切换到列表');
     toggle.innerHTML = grid.hidden ? icon('calendar', 21, 2) : icon('details', 24, 2.2);
     if (grid.hidden) {
-      picked = byDate = null;
+      picked = byDate = refundSources = null;
       grid.replaceChildren();
       return;
     }
     if (!picked?.startsWith(month)) picked = null;
+    refundSources = sources;
     byDate = new Map(days.map(day => [day.date, day]));
     const peak = days.reduce((best, day) => !best || day.expense > best.expense ? day : best, null);
     grid.innerHTML = gridMarkup(byDate, peak?.expense, today);

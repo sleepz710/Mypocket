@@ -13,7 +13,7 @@ const keyboard = keys.map(key => {
   return `<label for="haptic" class="tap" data-value="${key}" role="button">${key === '-' ? '−' : key}</label>`;
 }).join('');
 
-function renderEntry(panel, record) {
+function renderEntry(panel, record, canRefund) {
   panel.classList.add('entry');
   panel.insertAdjacentHTML('beforeend', `
     <header>
@@ -29,6 +29,10 @@ function renderEntry(panel, record) {
       <div class="num"><div class="expression"></div><div class="amount"></div></div>
     </div>
     <div class="categories" role="group" aria-label="分类"></div>
+    ${record ? `<div class="entry-actions">
+      <label for="haptic" class="tap" role="button" data-value="copy">${icon('copy', 16, 2)}复制一笔</label>
+      ${canRefund ? `<label for="haptic" class="tap" role="button" data-value="refund">${icon('refund', 16, 2)}标记退款</label>` : ''}
+    </div>` : ''}
     <div class="fields">
       <label>${icon('calendar', 18, 2)}<span></span><input type="date" aria-label="日期" required></label>
       <input class="note" aria-label="备注" placeholder="添加备注" enterkeyhint="done">
@@ -156,11 +160,20 @@ function refundedTotal(expenseId, except) {
   return refundsFor(expenseId).filter(refund => refund !== except).reduce((sum, refund) => sum + refund.amount, 0);
 }
 
+export function refundable(record, refunded) {
+  return record.kind === 'expense' && (refunded ?? refundedTotal(record.id)) < record.amount;
+}
+
+export function copyEntry({ kind, amount, categoryId, note, refundOf }) {
+  openEntry({ draft: { kind, amount, categoryId, note, refundOf } });
+}
+
 // 退款不能多于原支出剩下的金额；已经有退款的支出，金额不能改得比已退的还少。
 function amountLimits(record, expense) {
   if (expense) return { minimum: 1, maximum: expense.amount - refundedTotal(expense.id, record) };
   const refunded = record?.kind === 'expense' ? refundedTotal(record.id) : 0;
-  return { minimum: Math.max(1, refunded), maximum: Infinity, hasRefunds: refunded > 0 };
+  return { minimum: Math.max(1, refunded), maximum: Infinity, hasRefunds: refunded > 0,
+    canRefund: record && refundable(record, refunded) };
 }
 
 // 退款模式不显示分类网格，用这块交代退的是哪一笔、还能退多少
@@ -184,9 +197,16 @@ export function openEntry({ record, draft = {}, refundOf } = {}) {
   const expense = initial.kind === 'refund' ? data.records.find(item => item.id === initial.refundOf) : null;
   const limits = amountLimits(record, expense);
   const { panel, close } = openSheet(record ? '编辑记录' : '记一笔');
-  renderEntry(panel, record);
+  renderEntry(panel, record, limits.canRefund);
   panel.querySelector('header button').onclick = close;
   if (record) {
+    panel.querySelector('.entry-actions').onclick = event => {
+      const button = event.target.closest('.tap');
+      if (!button) return;
+      close();
+      if (button.dataset.value === 'copy') copyEntry(record);
+      else openEntry({ refundOf: record });
+    };
     panel.querySelector('.delete').onclick = () => {
       deleteEntry(record);
       close();

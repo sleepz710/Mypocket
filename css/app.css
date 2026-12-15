@@ -299,7 +299,7 @@ button:enabled:active:not(.record-content), .tap:active, .fields label:active {
   transform: scale(var(--press-scale, .94));
   transition: transform var(--duration-press) var(--ease-out);
 }
-.setting-row:active, .record-content:active, .edit-row:active, .form-row:active,
+.setting-row:active, .search .record-content:active, .edit-row:active, .form-row:active,
 .stats-row:active, .keyboard .tap:active, .record-menu .tap:active, .template-menu .tap:active {
   box-shadow: inset 0 0 0 52px var(--pressed);
 }

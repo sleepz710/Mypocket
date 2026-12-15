@@ -1,4 +1,4 @@
-import { data, onChange } from './store.js';
+import { data, onChange, saveSettings } from './store.js';
 import { dateLabel, formatAmount, monthDay, today } from './format.js';
 import { icon } from './icons.js';
 import { bindRecordActions } from './record-actions.js';
@@ -49,7 +49,7 @@ function summaryMarkup({ expense, income, balance, budget }) {
     ${budgetMarkup(budget)}`;
 }
 
-function renderDays(list, days, now) {
+function renderDays(list, { days, refundSources }, now) {
   if (!days.length) {
     list.innerHTML = '<div class="details-empty">这个月还没有记账<button>记一笔</button></div>';
     return;
@@ -67,7 +67,7 @@ function renderDays(list, days, now) {
       </h2>
       <div class="day-records"></div>`;
     const rows = group.lastElementChild;
-    for (const record of day.records) rows.append(recordRow(record, categories.get(record.categoryId)));
+    for (const record of day.records) rows.append(recordRow(record, categories.get(record.categoryId), refundSources.get(record.refundOf)));
     return group;
   }));
 }
@@ -82,23 +82,35 @@ export function mountDetails(page) {
     <div class="backup-reminder" hidden></div>
     <div class="detail-summary"></div>
     <div class="calendar" hidden></div>
+    <div class="gesture-tip" hidden>
+      <span>左滑一笔可以编辑、删除；<br>长按可以复制、标记退款</span>
+      <label for="haptic" class="tap" role="button">知道了</label>
+    </div>
     <div class="day-list"></div>`;
-  const [header, reminder, card, calendar, list] = page.children;
+  const [header, reminder, card, calendar, tip, list] = page.children;
   const renderCalendar = mountCalendar(header.querySelector('.view-toggle'), calendar, list);
   header.lastElementChild.onclick = openSearch;
   const renderReminder = mountReminder(reminder);
-  const resetActions = bindRecordActions(list);
+  const { reset, previewSwipe } = bindRecordActions(list);
+  tip.querySelector('.tap').onclick = () => saveSettings({ tips: { swipe: true } });
+  function showPreview() {
+    if (!tip.hidden) previewSwipe(list.querySelector('.record-row'));
+  }
+  // 冷启动时「记一笔」会盖住明细。
+  document.addEventListener('close', showPreview, true);
   const renderMonth = mountMonthPicker(header.querySelector('div'));
   function render() {
-    resetActions();
+    reset();
     const now = new Date();
     const date = today(now);
     const summary = summarizeMonth(data.records, month, data.settings.monthlyBudget, date);
     renderMonth(date);
     renderReminder();
     card.innerHTML = summaryMarkup(summary);
-    renderCalendar(summary.days, date);
-    if (calendar.hidden) renderDays(list, summary.days, now);
+    renderCalendar(summary, date);
+    if (calendar.hidden) renderDays(list, summary, now);
+    tip.hidden = !calendar.hidden || !summary.days.length || data.settings.tips.swipe;
+    showPreview();
   }
 
   card.onclick = event => {

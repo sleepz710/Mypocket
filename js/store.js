@@ -60,7 +60,8 @@ export async function load() {
   const snapshot = {};
   settings.onsuccess = () => {
     if (settings.result) {
-      snapshot.settings = settings.result;
+      // 新版本加的设置项，旧数据里没有，用默认值补上。
+      snapshot.settings = { ...defaultSettings(), ...settings.result };
     } else {
       const initial = defaults();
       writeAll(transaction, initial);

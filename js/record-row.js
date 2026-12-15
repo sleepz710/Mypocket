@@ -1,8 +1,8 @@
-import { formatAmount } from './format.js';
+import { formatAmount, monthDay } from './format.js';
 import { icon } from './icons.js';
 
 // 明细和搜索结果共用的一行账目
-export function recordRow(record, category) {
+export function recordRow(record, category, expense) {
   const row = document.createElement('div');
   row.className = 'record-row';
   const { kind, amount, note, time } = record;
@@ -23,5 +23,13 @@ export function recordRow(record, category) {
   const [title, meta] = row.querySelector('.record-text').children;
   title.textContent = note || category.name;
   meta.textContent = `${category.name} · ${time}`;
+  if (expense) {
+    const source = document.createElement('small');
+    source.className = 'refund-source';
+    source.textContent = `退自 ${monthDay(expense.date)} ${expense.note || category.name}`;
+    const amount = row.querySelector('.record-amount');
+    amount.prepend(row.querySelector('.refund-tag'));
+    amount.append(source);
+  }
   return row;
 }

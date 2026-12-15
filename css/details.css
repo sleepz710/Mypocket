@@ -86,6 +86,20 @@
 .day-heading { margin: 0; padding: 6px 4px; align-items: baseline; font: inherit; }
 .day-heading b { font-size: 15px; }
 .day-records { border-radius: var(--radius-group); overflow: hidden; background: var(--card); }
+.gesture-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  background: var(--card);
+  border-radius: var(--radius-group);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--label-2);
+}
+.gesture-tip .tap { flex: none; height: 44px; min-width: 44px; font-size: 15px; font-weight: 600; color: var(--accent-text); }
 .record-row {
   position: relative;
   height: 62px;
@@ -94,6 +108,21 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+#details .record-row { transition: transform var(--duration-pop) var(--spring-snappy); }
+#details .record-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--pressed);
+  opacity: 0;
+  transition: opacity var(--duration-feedback) var(--ease-out);
+}
+#details .holding::after { opacity: 1; transition-duration: var(--duration-open); }
+@media (prefers-reduced-motion: no-preference) {
+  #details .record-row.holding { transform: scale(.97); transition: transform var(--duration-open) var(--ease-out); }
 }
 
 .record-actions { position: absolute; inset: 0 0 0 auto; display: flex; }
@@ -144,7 +173,18 @@
 .record-text span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .record-text .num { font-size: 13px; line-height: 18px; color: var(--label-2); }
 .record-amount { font-weight: 500; white-space: nowrap; }
-.refund-tag { font-size: 11px; line-height: 18px; color: var(--label-2); background: var(--fill); padding: 0 5px; border-radius: 5px; }
+.record-amount:has(.refund-source) { width: 58%; min-width: max-content; text-align: right; }
+.record-amount .refund-tag { display: inline-block; margin-right: 8px; vertical-align: middle; font-family: var(--font); font-weight: 400; }
+.refund-source {
+  display: block;
+  contain: inline-size;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 11px/18px var(--font);
+  color: var(--label-2);
+}
+.refund-tag { flex: none; font-size: 11px; line-height: 18px; color: var(--label-2); background: var(--fill); padding: 0 5px; border-radius: 5px; }
 
 .details-empty { display: grid; justify-items: center; gap: 16px; padding-top: 40px; font-size: 15px; }
 .details-empty button {

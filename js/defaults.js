@@ -57,6 +57,7 @@ export function defaultSettings() {
     theme: 'iris',
     appearance: 'system',
     detailsView: 'list',
+    tips: { swipe: false },
     openEntryOnLaunch: true,
     hideAmountsOnLaunch: false,
     backupReminderDays: 7,

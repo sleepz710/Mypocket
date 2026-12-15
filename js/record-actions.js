@@ -1,13 +1,8 @@
-import { data, refundsFor } from './store.js';
-import { openEntry, deleteEntry } from './entry.js';
+import { data } from './store.js';
+import { openEntry, copyEntry, deleteEntry, refundable } from './entry.js';
 
 function recordFor(row) {
   return data.records.find(record => record.id === row.dataset.id);
-}
-
-// 已经全额退过的支出不再显示「标记退款」
-function refundable(record) {
-  return record.kind === 'expense' && refundsFor(record.id).reduce((sum, refund) => sum + refund.amount, 0) < record.amount;
 }
 
 function showMenu(layer, row, clientX) {
@@ -26,9 +21,9 @@ function showMenu(layer, row, clientX) {
   menu.style.top = `${below ? bottom + 6 : top - menu.offsetHeight - 6}px`;
   layer.onclick = event => {
     layer.hidden = true;
-    const { kind, amount, categoryId, note, refundOf } = record;
+    row.classList.remove('holding');
     switch (event.target.closest('.tap')?.dataset.value) {
-      case 'copy': return openEntry({ draft: { kind, amount, categoryId, note, refundOf } });
+      case 'copy': return copyEntry(record);
       case 'refund': return openEntry({ refundOf: record });
       case 'delete': return deleteEntry(record);
     }
@@ -42,13 +37,45 @@ export function bindRecordActions(list) {
   layer.hidden = true;
   document.body.append(layer);
   let opened, gesture, timer, skipClick;
+  let preview, previewTimer, played = false;
+
+  function stopPreview() {
+    clearTimeout(previewTimer);
+    if (preview) settle(preview, 0);
+    preview = null;
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    const { target, isIntersecting } = entries.at(-1);
+    clearTimeout(previewTimer);
+    if (isIntersecting) previewTimer = setTimeout(() => playPreview(target), 600);
+  });
+
+  function previewSwipe(row) {
+    if (played || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    observer.disconnect();
+    observer.observe(row);
+  }
+
+  async function playPreview(row) {
+    if (!row.isConnected || document.hidden || document.querySelector('dialog[open]') || gesture || opened || !layer.hidden) return;
+    observer.disconnect();
+    played = true;
+    preview = row;
+    row.classList.add('swiping');
+    const content = row.querySelector('.record-content');
+    // 演示时保留操作区的 inert，避免误删。
+    content.style.transform = 'translateX(-72px)';
+    await Promise.allSettled(content.getAnimations().map(animation => animation.finished));
+    if (preview === row) previewTimer = setTimeout(stopPreview, 800);
+  }
 
   function settle(row, distance) {
     const content = row.querySelector('.record-content');
     content.style.transition = '';
     content.style.transform = distance ? `translateX(${-distance}px)` : '';
     Promise.allSettled(content.getAnimations().map(animation => animation.finished))
-      .then(() => row.classList.toggle('swiping', opened === row));
+      .then(() => row.classList.toggle('swiping', opened === row || (gesture?.row === row && gesture.dragging)));
     row.querySelector('.record-actions').inert = !distance;
     opened = distance ? row : null;
   }
@@ -58,6 +85,9 @@ export function bindRecordActions(list) {
   }
 
   function reset() {
+    observer.disconnect();
+    stopPreview();
+    list.querySelector('.holding')?.classList.remove('holding');
     clearTimeout(timer);
     if (gesture) settle(gesture.row, 0);
     gesture = null;
@@ -66,10 +96,11 @@ export function bindRecordActions(list) {
   }
 
   document.addEventListener('pointerdown', event => {
+    stopPreview();
     if (opened && !event.target.closest('.record-row')) collapse();
   });
   document.querySelector('#app').addEventListener('scroll', () => {
-    if (opened || gesture || !layer.hidden) reset();
+    if (opened || gesture || preview || !layer.hidden) reset();
   });
   document.addEventListener('visibilitychange', reset);
   list.oncontextmenu = event => {
@@ -85,6 +116,7 @@ export function bindRecordActions(list) {
     skipClick = !!opened;
     if (opened !== row) collapse();
     content.setPointerCapture(event.pointerId);
+    row.classList.add('holding');
     gesture = { row, content, width, start: opened ? width : 0, pointerId: event.pointerId,
       startX: event.clientX, startY: event.clientY, dragging: false };
     timer = setTimeout(() => {
@@ -102,6 +134,7 @@ export function bindRecordActions(list) {
     if (!gesture.dragging) {
       if (Math.hypot(horizontal, vertical) <= 10) return;
       clearTimeout(timer);
+      gesture.row.classList.remove('holding');
       skipClick = true;
       if (Math.abs(horizontal) <= Math.abs(vertical) * 1.5 || (!start && horizontal < 0)) return reset();
       gesture.dragging = true;
@@ -115,6 +148,7 @@ export function bindRecordActions(list) {
     if (gesture?.pointerId !== event.pointerId) return;
     clearTimeout(timer);
     const { row, start, startX, width, dragging } = gesture;
+    row.classList.remove('holding');
     gesture = null;
     const expand = dragging && event.type === 'pointerup' && start + startX - event.clientX > width / 2;
     settle(row, expand ? width : 0);
@@ -130,5 +164,5 @@ export function bindRecordActions(list) {
     if (button.dataset.value === 'delete') setTimeout(() => deleteEntry(record));
     else openEntry({ record });
   };
-  return reset;
+  return { reset, previewSwipe };
 }

@@ -115,6 +115,22 @@
 }
 
 .fields { margin-top: auto; margin-bottom: 2px; }
+.entry-actions { display: flex; gap: 10px; margin-top: auto; }
+.entry-actions + .fields { margin-top: 0; }
+.entry-actions .tap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--key);
+  font-size: 15px;
+  font-weight: 500;
+}
+.entry-actions .tap::after { content: ''; position: absolute; inset: -4px 0; }
+.entry-actions svg { color: var(--accent-text); }
 .fields label, .note {
   height: 44px;
   padding: 0 16px;
