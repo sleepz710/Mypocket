@@ -65,3 +65,12 @@
 
 .pick-menu .tap { justify-content: space-between; }
 .pick-menu svg { color: var(--accent-text); }
+
+.recurring .edit-row { height: 62px; gap: 0; }
+.recurring .edit-name { gap: 12px; line-height: 22px; }
+.recurring .record-amount { flex: none; }
+.recurring .record-amount.income { color: var(--income); }
+.recurring .segment .tap, .recurring > .tap { display: grid; place-items: center; }
+.recurring .segment .tap { position: relative; flex: 1; border-radius: 16px; font-size: 15px; font-weight: 500; }
+.recurring .segment .tap::after { content: ''; position: absolute; inset: -6px 0; }
+.recurring input[switch] { flex: none; margin-left: auto; height: auto; accent-color: var(--income); }

@@ -52,7 +52,7 @@ export function defaultTemplates() {
 export function defaultSettings() {
   return {
     key: 'settings',
-    schemaVersion: 1,
+    schemaVersion: 2,
     monthlyBudget: 0,
     theme: 'iris',
     appearance: 'system',

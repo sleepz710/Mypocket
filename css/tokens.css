@@ -19,6 +19,7 @@
   --income: light-dark(#1F7A61, #4CC79F);
   --danger: light-dark(#D70015, #FF6961);
   --swipe-edit: #6C6C70;
+  --recurring-tile: #47658C;
   --dim: rgba(0, 0, 0, .28);
 
   --glass: light-dark(rgba(250, 250, 252, .76), rgba(44, 44, 48, .72));
