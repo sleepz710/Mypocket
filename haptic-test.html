@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>轻震测试</title>
+<style>
+  body { margin: 0; padding: 24px 16px 60px; font: 17px -apple-system, sans-serif; background: #F5F5F8; color: #000; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  p { color: #6C6C70; font-size: 15px; margin: 0 0 18px; }
+  button { display: block; width: 100%; margin: 0 0 12px; padding: 16px; border: 0; border-radius: 16px; background: #fff; font: inherit; text-align: left; }
+  button b { color: #6266C8; margin-right: 6px; }
+  .native { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-radius: 16px; background: #fff; margin-bottom: 12px; }
+  #standing { display: none; }
+</style>
+</head>
+<body>
+<h1>轻震测试</h1>
+<p>每个按钮点两三下，记下哪几个会震。测完把会震的编号告诉 Claude。</p>
+
+<label class="native"><span><b style="color:#6266C8">0</b> 手指直接拨这个系统开关</span><input type="checkbox" switch></label>
+<button data-way="1"><b>1</b>常驻隐藏开关（App 现在的做法）</button>
+<button data-way="2"><b>2</b>每次新建隐藏开关，放在 head 里</button>
+<button data-way="3"><b>3</b>每次新建透明开关，放在页面里（不隐藏）</button>
+<button data-way="4"><b>4</b>常驻透明开关，点它的 label</button>
+<button data-way="5"><b>5</b>直接点透明开关本身（不经过 label）</button>
+<p>如果 0 也不震：到「设置 → 声音与触感」打开「系统触感反馈」，再测一次。</p>
+
+<label id="standing"><input type="checkbox" switch></label>
+<label id="clear" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none"><input type="checkbox" switch></label>
+
+<script>
+  function fresh(parent, hidden) {
+    const label = document.createElement('label');
+    if (hidden) label.style.display = 'none';
+    else label.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    label.innerHTML = '<input type="checkbox" switch>';
+    parent.append(label);
+    label.click();
+    label.remove();
+  }
+  const ways = {
+    1: () => document.querySelector('#standing').click(),
+    2: () => fresh(document.head, true),
+    3: () => fresh(document.body, false),
+    4: () => document.querySelector('#clear').click(),
+    5: () => document.querySelector('#clear input').click(),
+  };
+  document.body.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button) ways[button.dataset.way]();
+  });
+</script>
+</body>
+</html>
