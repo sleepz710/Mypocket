@@ -16,9 +16,9 @@
 
 **第二版已完成**
 - [账单日历](#账单日历)
+- [周期账单](#周期账单)
 
 **第二版待开发**
-- 周期账单（网页不能在后台定时运行：每次打开 App 时，把到期的账单补记上）
 - 年度统计
 - 服务器同步（可选）
 
@@ -38,7 +38,7 @@
 
 ## 数据模型
 
-IndexedDB 数据库名 `mypocket`，版本 1。对象仓库：`records`、`categories`、`templates`（主键都是 `id`），`meta`（主键 `key`，存设置）。
+IndexedDB 数据库名 `mypocket`，版本 2。对象仓库：`records`、`categories`、`templates`、`recurrings`（主键都是 `id`），`meta`（主键 `key`，存设置）。从版本 1 升级只新建 `recurrings`，旧记录读入内存时补上 `recurringId: null`。
 
 ```js
 // records
@@ -51,6 +51,7 @@ IndexedDB 数据库名 `mypocket`，版本 1。对象仓库：`records`、`categ
   date: '2026-12-14',
   time: '12:18',
   refundOf: null,          // kind 为 refund 时，指向原来那笔支出的 id
+  recurringId: null,       // 自动补记时指向周期账单的 id
   createdAt: 1797244564000,
   updatedAt: 1797244564000,
   deleted: false
@@ -71,10 +72,21 @@ IndexedDB 数据库名 `mypocket`，版本 1。对象仓库：`records`、`categ
 // templates
 { id: 'uuid', name: '早餐', amount: 850, categoryId: 'food', note: '', order: 0, updatedAt: 0, deleted: false }
 
+// recurrings
+{
+  id: 'uuid', name: '房租', kind: 'expense' | 'income',
+  amount: 200000, categoryId: 'home', note: '',
+  frequency: 'monthly' | 'weekly' | 'yearly',
+  day: 15,                 // 每月 1–31，每周 1–7（周一到周日），每年 'MM-DD'
+  startDate: '2026-12-15',
+  lastDate: null,          // 已检查到的日期（含当天），尚未检查时为 null
+  paused: false, order: 0, updatedAt: 0, deleted: false
+}
+
 // meta: key = 'settings'
 {
   key: 'settings',
-  schemaVersion: 1,
+  schemaVersion: 2,
   monthlyBudget: 500000,       // 分；0 表示没设预算
   theme: 'iris',               // iris | graphite | apricot | sage | rose
   appearance: 'system',        // system | light | dark
@@ -198,7 +210,7 @@ IndexedDB 数据库名 `mypocket`，版本 1。对象仓库：`records`、`categ
 
 见 `design/screens/04-设置.png`。分三组：
 
-- **记账**：月预算、分类管理、快捷模板、打开即记一笔
+- **记账**：月预算、分类管理、快捷模板、周期账单、打开即记一笔
 - **外观与隐私**：主题色（5 选 1）、深色模式（跟随系统 / 浅色 / 深色）、打开时隐藏金额
 - **数据**：导出备份（右侧显示上次备份时间）、导入备份、导出 CSV 表格、备份提醒（每周 / 每两周 / 每月 / 关闭）
 
@@ -208,10 +220,18 @@ IndexedDB 数据库名 `mypocket`，版本 1。对象仓库：`records`、`categ
 
 月预算、深色模式、备份提醒都在设置行上直接改：月预算弹出一个输入框（清空表示不设），深色模式和备份提醒弹出小菜单。明细页的「设置月预算」也打开同一个输入框。
 
+### 周期账单
+
+- 设置 → 记账 → 周期账单。按住把手排序，点一行编辑。可设置名称、支出或收入、金额、对应分类、频率、到期日、开始日期（默认今天）、备注和暂停状态。删除周期账单保留已记的账目。
+- 每月选 1–31 日，短月取月末。每周选周一到周日。每年只取月日，2 月 29 日在平年按 2 月 28 日记。
+- 冷启动和每次回到前台时，跳过暂停和已删除的账单。从开始日期和 `lastDate` 次日中较晚的一天起，补记截至本地今天的每个到期日。暂停期间进度不变，恢复后下次打开会补记暂停期间的到期账单。新建时若从今天开始且今天到期，保存即记。
+- 每笔时间固定为 09:00，备注为空时用名称。每次合计最多补 60 笔。处理完的账单把 `lastDate` 更新到今天，未补完的只推进到最后一笔，剩余部分下次继续。
+- 有补记时显示「已补记 3 笔周期账单 · 撤销」4 秒。撤销会软删除本次补记的记录并恢复本次处理前的 `lastDate`。
+
 ### 备份
 
-- **导出备份**：生成 `MyPocket-备份-2026-12-14.json`，内容是 `{ app: 'MyPocket', schemaVersion, exportedAt, settings, categories, templates, records }`。优先用 `navigator.share({ files })` 弹出系统分享面板，方便存到「文件」或 iCloud；不支持时改为下载。导出后更新 `lastBackupAt`
-- **导入备份**：选择 JSON 文件，检查 `app` 和 `schemaVersion`，确认后覆盖当前全部数据
+- **导出备份**：生成 `MyPocket-备份-2026-12-14.json`，内容是 `{ app: 'MyPocket', schemaVersion: 2, exportedAt, settings, categories, templates, recurrings, records }`。优先用 `navigator.share({ files })` 弹出系统分享面板，方便存到「文件」或 iCloud；不支持时改为下载。导出后更新 `lastBackupAt`
+- **导入备份**：接受 MyPocket 版本 1 和 2 的 JSON 文件，逐条校验，确认后覆盖全部数据。版本 1 缺少的周期账单列表按空数组处理，普通记录的 `recurringId` 设为 null。
 - **导出 CSV**：列为 日期、时间、类型、分类、金额（元）、备注。文件开头加 UTF-8 BOM，Excel 打开才不会乱码
 - **备份提醒**：打开 App 时，距上次备份超过设定天数，在明细页顶部显示一张提示卡「已经 9 天没备份了」，带「立即备份」按钮，可以关掉
 

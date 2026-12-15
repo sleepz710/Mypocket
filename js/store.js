@@ -1,8 +1,8 @@
 import { defaultCategories, defaultTemplates, defaultSettings } from './defaults.js';
 
-export const data = { records: [], categories: [], templates: [], settings: null };
+export const data = { records: [], categories: [], templates: [], recurrings: [], settings: null };
 
-const collections = ['records', 'categories', 'templates'];
+const collections = ['records', 'categories', 'templates', 'recurrings'];
 const stores = [...collections, 'meta'];
 const listeners = new Set();
 let db;
@@ -18,10 +18,13 @@ function notify() {
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('mypocket', 1);
-    request.onupgradeneeded = () => {
-      for (const name of collections) request.result.createObjectStore(name, { keyPath: 'id' });
-      request.result.createObjectStore('meta', { keyPath: 'key' });
+    const request = indexedDB.open('mypocket', 2);
+    request.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1) {
+        for (const name of ['records', 'categories', 'templates']) request.result.createObjectStore(name, { keyPath: 'id' });
+        request.result.createObjectStore('meta', { keyPath: 'key' });
+      }
+      if (oldVersion < 2) request.result.createObjectStore('recurrings', { keyPath: 'id' });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -40,6 +43,7 @@ function defaults() {
     records: [],
     categories: defaultCategories(),
     templates: defaultTemplates(),
+    recurrings: [],
     settings: defaultSettings(),
   };
 }
@@ -72,6 +76,8 @@ export async function load() {
     }
   };
   await completed(transaction);
+  snapshot.settings.schemaVersion = 2;
+  for (const record of snapshot.records) record.recurringId ??= null;
   Object.assign(data, snapshot);
 }
 
@@ -81,11 +87,15 @@ function put(name, item) {
   return item;
 }
 
-export function addRecord(fields) {
+function newRecord(fields) {
   const now = Date.now();
-  const record = {
-    ...fields, id: crypto.randomUUID(), createdAt: now, updatedAt: now, deleted: false,
+  return {
+    recurringId: null, ...fields, id: crypto.randomUUID(), createdAt: now, updatedAt: now, deleted: false,
   };
+}
+
+export function addRecord(fields) {
+  const record = newRecord(fields);
   data.records.push(record);
   return put('records', record);
 }
@@ -147,6 +157,41 @@ export function saveTemplate(tpl) {
 
 export function removeTemplate(id) {
   return update('templates', id, { deleted: true });
+}
+
+export function saveRecurring(item) {
+  return save('recurrings', item, { deleted: false, paused: false, lastDate: null, note: '' });
+}
+
+export function removeRecurring(id) {
+  return update('recurrings', id, { deleted: true });
+}
+
+// 记录和补记进度必须一起落盘，否则中途关闭会重复记账。
+export async function applyRecurrings(fields, progress) {
+  const records = fields.map(newRecord);
+  const collection = data.recurrings;
+  const previous = progress.map(([item]) => [item, item.lastDate]);
+  function write(dates, entries) {
+    const transaction = db.transaction(['records', 'recurrings'], 'readwrite');
+    const updatedAt = Date.now();
+    for (const [item, lastDate] of dates) {
+      transaction.objectStore('recurrings').put(Object.assign(item, { lastDate, updatedAt }));
+    }
+    for (const entry of entries) transaction.objectStore('records').put(entry);
+    notify();
+    return completed(transaction);
+  }
+  data.records.push(...records);
+  await write(progress, records);
+  return () => {
+    // 清空或导入备份后，旧提示不能把原账单写回新账本。
+    if (data.recurrings !== collection) return;
+    const ids = new Set(records.map(record => record.id));
+    const related = data.records.filter(record => ids.has(record.id) || ids.has(record.refundOf));
+    for (const record of related) Object.assign(record, { deleted: true, updatedAt: Date.now() });
+    return write(previous, related);
+  };
 }
 
 export function saveSettings(patch) {

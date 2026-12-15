@@ -13,8 +13,11 @@ import { openCategories } from './category-editor.js';
 import { exportBackup, importBackup } from './backup.js';
 import { exportCsv } from './csv.js';
 import { enableOffline } from './offline.js';
+import { catchUp } from './recurring.js';
+import { showToast } from './toast.js';
 
 await load();
+catchUp(showToast);
 setPrivacy(data.settings.hideAmountsOnLaunch);
 applyAppearance();
 onChange(applyAppearance);
@@ -95,8 +98,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     clearTimeout(timer);
     leftAt = Date.now();
-  } else if (Date.now() - leftAt > 5 * 60 * 1000) {
-    launch();
+  } else {
+    catchUp(showToast);
+    if (Date.now() - leftAt > 5 * 60 * 1000) launch();
   }
 });
 launch();

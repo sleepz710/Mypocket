@@ -6,6 +6,7 @@ import { pick } from './menu.js';
 import { openBudget } from './budget-editor.js';
 import { openCategories } from './category-editor.js';
 import { openTemplates } from './template-editor.js';
+import { openRecurrings } from './recurring-editor.js';
 
 const themes = [['iris', '鸢尾蓝', '#6266C8'], ['graphite', '石墨', '#5B5F66'], ['apricot', '杏色', '#BF7F52'], ['sage', '鼠尾草', '#5E8C74'], ['rose', '雾玫瑰', '#B06F7D']];
 const appearances = [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']];
@@ -49,6 +50,7 @@ function section(title, footer, rows) {
 function markup() {
   const { monthlyBudget, appearance, backupReminderDays, lastBackupAt } = data.settings;
   const templates = data.templates.filter(item => !item.deleted).length;
+  const recurrings = data.recurrings.filter(item => !item.deleted).length;
   const records = data.records.filter(item => !item.deleted).length;
   return `
     <h1 class="large-title">设置</h1>
@@ -56,6 +58,7 @@ function markup() {
       row('budget', '月预算', '#6266C8', 'budget', value(monthlyBudget ? formatAmount(monthlyBudget, '¥').replace(/\.00$/, '') : '未设置')),
       row('categories', '分类管理', '#BF7F52', 'category', value(`${data.categories.length} 个`)),
       row('templates', '快捷模板', '#5E8C74', 'template', value(`${templates} 个`)),
+      row('recurrings', '周期账单', 'var(--recurring-tile)', 'recurring', value(`${recurrings} 个`)),
       row('toggle', '打开即记一笔', '#5B5F66', 'plus', toggle('openEntryOnLaunch', '打开即记一笔')),
     ])}
     ${section('外观与隐私', '首页点眼睛图标也能随时隐藏金额。', [
@@ -77,6 +80,7 @@ const actions = {
   budget: openBudget,
   categories: () => openCategories('expense'),
   templates: openTemplates,
+  recurrings: openRecurrings,
   toggle: row => {
     const { key } = row.querySelector('.switch').dataset;
     saveSettings({ [key]: !data.settings[key] });
