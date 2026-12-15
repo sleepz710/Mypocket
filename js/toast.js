@@ -12,8 +12,10 @@ function placeToast() {
   } else document.body.append(toast);
 }
 
+// 撤销闭包持有被删的记录和退款，隐藏后就释放
 function hideToast() {
   toast.inert = true;
+  toast.querySelector('.tap').onclick = null;
 }
 
 export function showToast(text, onUndo) {

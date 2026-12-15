@@ -199,6 +199,7 @@ export function mountStats(page) {
   let year = new Date().getFullYear();
   let annual = false;
   let kind = 'expense';
+  let dirty = true;
 
   function openMonth(number) {
     const [fromYear, fromMonth] = month.split('-').map(Number);
@@ -211,16 +212,15 @@ export function mountStats(page) {
     const button = event.target.closest('.tap');
     if (!button || button.getAttribute('aria-pressed') === 'true') return;
     annual = button.dataset.value === 'year';
-    render();
+    invalidate();
   };
   yearPicker.onclick = event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     year += button === yearPicker.firstElementChild ? -1 : 1;
-    render();
+    invalidate();
   };
   function render() {
-    if (page.hidden) return;
     const date = today();
     monthPicker.hidden = annual;
     yearPicker.hidden = !annual;
@@ -248,13 +248,23 @@ export function mountStats(page) {
     const button = event.target.closest('.tap');
     if (!button || button.dataset.value === kind) return;
     kind = button.dataset.value;
-    render();
+    invalidate();
   };
-  onChange(render);
-  onMonthChange(render);
-  onPrivacyChange(render);
+  // 隐藏时只记下需要重渲染，切回来再渲染；数据没变时再次进入保留当前的选择和图表状态
+  function refresh() {
+    if (page.hidden || !dirty) return;
+    dirty = false;
+    render();
+  }
+  function invalidate() {
+    dirty = true;
+    refresh();
+  }
+  onChange(invalidate);
+  onMonthChange(invalidate);
+  onPrivacyChange(invalidate);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) render();
+    if (!document.hidden) invalidate();
   });
-  return render;
+  return refresh;
 }

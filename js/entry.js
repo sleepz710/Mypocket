@@ -120,15 +120,21 @@ function bindKeyboard(panel, initial, { minimum, maximum }, save) {
   const formula = panel.querySelector('.expression');
   let expression = initial.amount ? (initial.amount / 100).toFixed(2) : '';
 
+  // 先写完所有 DOM，再集中读尺寸，最后才改字号：每按一个键只触发一次布局
   function display() {
-    formula.textContent = /[+-]/.test(expression) ? expression.replaceAll('+', ' + ').replaceAll('-', ' − ') : '';
-    formula.scrollLeft = formula.scrollWidth;
     const total = evaluate(expression);
+    formula.textContent = /[+-]/.test(expression) ? expression.replaceAll('+', ' + ').replaceAll('-', ' − ') : '';
     amount.textContent = plainAmount(total, '¥');
     amount.classList.toggle('zero', total === 0);
     amount.style.fontSize = '';
-    if (amount.scrollWidth > amount.clientWidth) {
-      amount.style.fontSize = `${Math.floor(40 * amount.clientWidth / amount.scrollWidth)}px`;
+
+    const formulaWidth = formula.scrollWidth;
+    const width = amount.clientWidth;
+    const contentWidth = amount.scrollWidth;
+
+    formula.scrollLeft = formulaWidth;
+    if (contentWidth > width) {
+      amount.style.fontSize = `${Math.floor(40 * width / contentWidth)}px`;
     }
   }
 

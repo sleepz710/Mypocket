@@ -21,6 +21,7 @@ function showMenu(layer, row, clientX) {
   menu.style.top = `${below ? bottom + 6 : top - menu.offsetHeight - 6}px`;
   layer.onclick = event => {
     layer.hidden = true;
+    layer.onclick = null;
     row.classList.remove('holding');
     switch (event.target.closest('.tap')?.dataset.value) {
       case 'copy': return copyEntry(record);
@@ -93,6 +94,7 @@ export function bindRecordActions(list) {
     gesture = null;
     collapse();
     layer.hidden = true;
+    layer.onclick = null;
   }
 
   document.addEventListener('pointerdown', event => {

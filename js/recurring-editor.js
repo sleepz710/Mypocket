@@ -1,4 +1,4 @@
-import { data, onChange, saveRecurring, removeRecurring } from './store.js';
+import { data, onChange, saveRecurring, removeRecurring, saveOrder } from './store.js';
 import { openEditor, shake, tile } from './editor.js';
 import { bindReorder } from './reorder.js';
 import { parseAmount } from './calc.js';
@@ -149,12 +149,7 @@ export function openRecurrings() {
     const label = event.target.closest('.edit-name');
     if (label) openBill(data.recurrings.find(item => item.id === label.parentElement.dataset.id));
   };
-  bindReorder(list, ids => {
-    const items = new Map(data.recurrings.map(item => [item.id, item]));
-    ids.forEach((id, order) => {
-      if (items.get(id).order !== order) saveRecurring({ id, order });
-    });
-  });
+  bindReorder(list, ids => saveOrder('recurrings', ids));
   create.onclick = () => openBill(null);
   body.closest('dialog').addEventListener('close', onChange(render));
   render();

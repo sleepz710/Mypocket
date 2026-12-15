@@ -1,4 +1,4 @@
-import { data, saveTemplate, removeTemplate } from './store.js';
+import { data, saveTemplate, removeTemplate, saveOrder } from './store.js';
 import { parseAmount } from './calc.js';
 import { plainAmount } from './format.js';
 import { icon } from './icons.js';
@@ -79,7 +79,7 @@ export function openTemplates() {
     openTemplate(data.templates.find(item => item.id === button.closest('[data-id]').dataset.id), render);
   };
   bindReorder(list, ids => {
-    ids.forEach((id, order) => saveTemplate({ id, order }));
+    saveOrder('templates', ids);
     render();
   });
   create.onclick = () => openTemplate(null, render);

@@ -174,7 +174,7 @@
 .refund-info div:last-child { font-size: 13px; color: var(--label-2); }
 .refund-info span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.categories .pop { animation: category-pop var(--duration-pop) var(--spring-snappy); }
+.categories .pop { animation: category-pop var(--duration-pop) var(--ease-settle); }
 @keyframes category-pop {
   from { transform: scale(.86); }
   48% { transform: scale(1.016); }

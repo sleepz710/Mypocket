@@ -1,4 +1,4 @@
-import { data, saveCategory } from './store.js';
+import { data, saveCategory, saveOrder } from './store.js';
 import { icon } from './icons.js';
 import { openEditor, shake, tile } from './editor.js';
 import { bindReorder } from './reorder.js';
@@ -101,9 +101,7 @@ export function openCategories(kind = 'expense') {
     saveCategory({ id: target.closest('[data-id]').dataset.id, hidden: !target.checked });
   };
   bindReorder(list, ids => {
-    ids.forEach((id, order) => {
-      if (find(id).order !== order) saveCategory({ id, order });
-    });
+    saveOrder('categories', ids);
     render();
   });
   create.onclick = () => openNewCategory(kind, render);

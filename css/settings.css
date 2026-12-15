@@ -55,9 +55,10 @@
 .editor-body { display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
 .editor .edit-list, .editor .form-group { background: var(--key); }
 
-.edit-row { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding-left: 16px; background: inherit; transition: transform var(--duration-pop) var(--spring-snappy); }
+.edit-row { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding-left: 16px; background: inherit; transition: transform var(--duration-pop) var(--ease-settle); }
 .edit-row + .edit-row::before { content: ''; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid var(--sep); }
-.edit-row.dragging { z-index: 1; transition: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
+/* 拖动期间单独合成；松手后 dragging 类移除，列表不会常驻合成层 */
+.edit-row.dragging { z-index: 1; transition: none; will-change: transform; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
 .edit-tile { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; }
 .edit-name { flex: 1; min-width: 0; display: flex; gap: 8px; align-self: stretch; align-items: center; text-align: left; font-size: 17px; }
 .edit-name .num { margin-left: auto; color: var(--label-2); }

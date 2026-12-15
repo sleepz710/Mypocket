@@ -7,6 +7,8 @@ const backgrounds = { light: '#F5F5F8', dark: '#000000' };
 export function applyAppearance() {
   const { theme, appearance } = data.settings;
   const root = document.documentElement;
+  // 每笔账都会通知一次，主题没变时不重写属性和状态栏颜色
+  if (root.dataset.theme === theme && root.dataset.appearance === appearance) return;
   root.dataset.theme = theme;
   root.dataset.appearance = appearance;
   for (const meta of metas) {

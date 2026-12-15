@@ -147,11 +147,22 @@ export function mountDetails(page) {
     if (button.matches('.privacy')) setTimeout(() => setPrivacy(!amountsHidden));
     else document.dispatchEvent(new Event('editbudget'));
   };
-  onChange(render);
-  onMonthChange(render);
-  onPrivacyChange(render);
+  // 隐藏时只记下需要重渲染，切回来再渲染：保存一笔时不必同时重建三个页面
+  let dirty = true;
+  function refresh() {
+    if (page.hidden || !dirty) return;
+    dirty = false;
+    render();
+  }
+  function invalidate() {
+    dirty = true;
+    refresh();
+  }
+  onChange(invalidate);
+  onMonthChange(invalidate);
+  onPrivacyChange(invalidate);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) render();
+    if (!document.hidden) invalidate();
   });
-  render();
+  return refresh;
 }

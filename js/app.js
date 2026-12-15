@@ -47,14 +47,17 @@ function selectPage(id) {
     if (selected) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
-  if (id === 'stats') renderStats();
+  // 刷新要在恢复滚动位置之前，否则内容还没生成，scrollTop 会被截断
+  refreshPages[id]();
   app.scrollTop = positions.get(id) ?? 0;
 }
 
-const renderStats = mountStats(document.querySelector('#stats'));
+const refreshPages = {
+  details: mountDetails(document.querySelector('#details')),
+  stats: mountStats(document.querySelector('#stats')),
+  settings: mountSettings(document.querySelector('#settings')),
+};
 selectPage('details');
-mountDetails(document.querySelector('#details'));
-mountSettings(document.querySelector('#settings'));
 let transition;
 document.addEventListener('pointerdown', () => transition?.skipTransition(), { passive: true });
 nav.onclick = event => {

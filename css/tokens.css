@@ -56,16 +56,33 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
   --font-num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* 只用 cubic-bezier：Safari 遇到 linear() 会退回主线程逐帧计算，ProMotion 屏上只有 30～60 帧。 */
-  --spring: cubic-bezier(.32, .72, 0, 1);
+  /* 只用 cubic-bezier：Safari 遇到带控制点的 linear() 会退回主线程逐帧计算，ProMotion 屏上只有 30～60 帧。长按这类线性过渡直接写关键字 linear。 */
+
+  /* 大面积面板 */
+  --spring: cubic-bezier(.32, .5, .25, 1);
+  --ease-sheet-close: cubic-bezier(.32, .1, .45, 1);
+  --ease-settle: cubic-bezier(.25, .8, .25, 1);
+
+  /* 页面切换 */
+  --ease-tab-in: cubic-bezier(.3, 1, .28, 1);
+  --ease-tab-out: cubic-bezier(.22, 1, .36, 1);
+
+  /* 局部反馈 */
   --spring-snappy: cubic-bezier(.3, 1.2, .5, 1);
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-out: cubic-bezier(.25, .65, .35, 1);
+  --ease-shake: cubic-bezier(.33, 0, .67, 1);
+
   --duration-open: 500ms;
-  --duration-close: 300ms;
+  --duration-close: 360ms;
+  --duration-return: 360ms;
+  --duration-tab-in: 450ms;
+  --duration-tab-out: 375ms;
   --duration-slide: 360ms;
   --duration-pop: 280ms;
   --duration-feedback: 160ms;
   --duration-press: 80ms;
+  --duration-hold: 500ms;
+
   --pressed: rgba(var(--shadow), .12);
 }
 

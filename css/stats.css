@@ -112,7 +112,7 @@
   text-align: center;
 }
 .stats-ring .tap { position: absolute; inset: 0; pointer-events: none; }
-.stats-ring svg { animation: ring-in var(--duration-slide) var(--spring-snappy); }
+.stats-ring svg { animation: ring-in var(--duration-slide) var(--ease-settle); }
 @keyframes ring-in {
   from { transform: scale(.9) rotate(-90deg); }
 }

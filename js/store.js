@@ -168,6 +168,20 @@ export function removeRecurring(id) {
   return update('recurrings', id, { deleted: true });
 }
 
+// 拖动排序一次可能改动很多项，放进同一个事务、只通知一次，否则每项都会触发整页重渲染。
+export function saveOrder(name, ids) {
+  const items = new Map(data[name].map(item => [item.id, item]));
+  const store = db.transaction(name, 'readwrite').objectStore(name);
+  const updatedAt = Date.now();
+  ids.forEach((id, order) => {
+    const item = items.get(id);
+    if (item.order === order) return;
+    Object.assign(item, { order, updatedAt });
+    store.put(item);
+  });
+  notify();
+}
+
 // 记录和补记进度必须一起落盘，否则中途关闭会重复记账。
 export async function applyRecurrings(fields, progress) {
   const records = fields.map(newRecord);

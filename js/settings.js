@@ -122,19 +122,27 @@ export function mountSettings(page) {
     saveSettings({ [target.dataset.key]: target.checked });
     switching = false;
   };
-  function render() {
-    if (switching) return;
+  // 隐藏时只记下需要重渲染，切回来再渲染；系统开关正在滑动时不重建，否则动画会被打断
+  let dirty = true;
+  function refresh() {
+    if (page.hidden || !dirty) return;
+    dirty = false;
     page.innerHTML = markup();
+  }
+  function invalidate() {
+    if (switching) return;
+    dirty = true;
+    refresh();
   }
   page.onclick = event => {
     const row = event.target.closest('[data-action]');
     if (!row || row.dataset.action === 'toggle') return;
     actions[row.dataset.action](row, event.target);
   };
-  onChange(render);
-  onPrivacyChange(render);
+  onChange(invalidate);
+  onPrivacyChange(invalidate);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) render();
+    if (!document.hidden) invalidate();
   });
-  render();
+  return refresh;
 }

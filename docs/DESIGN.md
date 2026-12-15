@@ -76,11 +76,10 @@
 
 ```css
 background: var(--glass);
-backdrop-filter: blur(20px) saturate(160%);
 box-shadow: 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-hi), 0 4px 14px rgba(0,0,0,.07);
 ```
 
-只用在 Tab 栏、加号按钮、Sheet 顶部按钮、页面右上角的胶囊和圆钮（`.glass` 类）。阴影要轻；页面底部只加一层很淡的渐隐（高 100，`--bg` 渐变，透明度 0.6）。
+所有玻璃控件（`.glass` 类）都用这组底色和阴影。`backdrop-filter: blur(20px) saturate(160%)` 只用在 Tab 栏（`.dock nav.glass`）和右下角加号（`.plus.glass`）；Sheet 顶部的圆钮、页面右上角的胶囊和圆钮背后是纯色，不加模糊。阴影要轻；页面底部只加一层很淡的渐隐（高 100，`--bg` 渐变，透明度 0.6）。
 
 ## 组件
 
@@ -137,19 +136,63 @@ box-shadow: 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-hi), 0 4px 1
 
 ## 动效
 
-曲线和时长统一在 `css/tokens.css` 定义，只用 `cubic-bezier()`：Safari 对 `linear()` 曲线不做硬件加速，动画会掉到 30～60 帧。`--spring` 是 iOS Sheet 式的无回弹减速，`--spring-snappy` 最大回弹约 1.3%，`--ease-out` 无回弹。只动画 transform 和 opacity，圆角和按压底色直接切换。开启「减弱动态效果」后关闭自定义动画，拖动仍跟手。
+曲线和时长统一在 `css/tokens.css` 定义。长按这类匀速过渡直接用关键字 `linear`，其余只用 `cubic-bezier()`：Safari 对带控制点的 `linear()` 不做硬件加速，动画会掉到 30～60 帧。只有 `--spring-snappy` 允许少量过冲（最大约 1.25%），Sheet、页面和遮罩都用无过冲曲线。只动画 transform 和 opacity，圆角和按压底色直接切换。开启「减弱动态效果」后关闭自定义动画，拖动仍跟手。
 
-| 操作 | 曲线 | 时长 |
-|---|---|---|
-| 明细行长按缩至 97%，用透明度渐显 `--pressed` 底色 | `--ease-out` | 500ms |
-| Sheet 上滑、遮罩淡入、页面与底栏缩至 96%、拖动松手回弹 | `--spring` | 500ms |
-| Sheet 收起、遮罩淡出、背景恢复 | `--ease-out` | 300ms |
-| Tab 新页从目标侧滑入，旧页反向移出 8% 并淡出 | `--spring-snappy` / `--ease-out` | 360 / 300ms |
-| Tab 胶囊、分段底块、撤销条上滑淡入、环形图从 90% 和 −90° 回到原位 | `--spring-snappy` | 360ms |
-| 撤销条淡出 | `--ease-out` | 160ms |
-| 菜单从锚点展开、月份内容滑入、分类轻弹、左滑归位和排序让位 | `--spring-snappy` | 280ms |
-| 按下按钮、数字键、玻璃圆钮，松手恢复 | `--ease-out` / `--spring-snappy` | 80 / 280ms |
-| 保存时金额轻缩再恢复、无效输入抖动 | `--ease-out` | 160 / 280ms |
+### 曲线
+
+进度列表示用掉对应比例的时间后，完成了多少目标变化量。
+
+| 变量 | cubic-bezier | 25% | 50% | 75% | 用途 |
+|---|---|---:|---:|---:|---|
+| `--spring` | `(.32,.5,.25,1)` | 51.6% | 86.9% | 97.7% | Sheet 呈现 |
+| `--ease-sheet-close` | `(.32,.1,.45,1)` | 25.5% | 67.3% | 92.9% | 普通 Sheet 关闭 |
+| `--ease-settle` | `(.25,.8,.25,1)` | 70.8% | 93.5% | 99.0% | 松手归位、局部滑入 |
+| `--ease-tab-in` | `(.3,1,.28,1)` | 74.0% | 96.7% | 99.8% | Tab 新页面、胶囊 |
+| `--ease-tab-out` | `(.22,1,.36,1)` | 76.5% | 96.1% | 99.7% | Tab 旧页面 |
+| `--spring-snappy` | `(.3,1.2,.5,1)` | 73.8% | 98.8% | 101.0% | 小控件轻微回弹 |
+| `--ease-out` | `(.25,.65,.35,1)` | 59.3% | 88.0% | 97.8% | 按压、淡出、快速甩出 |
+| `--ease-shake` | `(.33,0,.67,1)` | 15.7% | 50.0% | 84.3% | 抖动每段位移 |
+
+长按使用关键字 `linear`，进度与时间成正比，不单列在表里。
+
+### 动作与时长
+
+| 动作 | 属性变化 | 曲线 | 时长 |
+|---|---|---|---:|
+| Sheet 打开 | `translateY(100% + 32px) → 0` | `--spring` | 500ms |
+| 打开时遮罩淡入 | `opacity: 0 → 1` | `--spring` | 500ms |
+| 打开时页面和底栏退后 | `scale(1) → scale(.96)` | `--spring` | 500ms |
+| Sheet 点叉、点遮罩关闭 | `translateY(0) → 100% + 32px` | `--ease-sheet-close` | 360ms |
+| Sheet 下拉超过阈值关闭 | 当前位移 → 屏幕外 | `--ease-sheet-close` | 360ms |
+| Sheet 快速向下甩出 | 当前位移 → 屏幕外 | `--ease-out` | 360ms |
+| 关闭时遮罩淡出 | `opacity: 1 → 0` | `--ease-sheet-close` | 360ms |
+| 关闭时页面和底栏恢复 | `scale(.96) → scale(1)` | `--ease-sheet-close` | 360ms |
+| 拖动松手回弹 | 当前位移 → 0 | `--ease-settle` | 360ms |
+| 手指持续拖动 | 与手指同步更新 transform | 无过渡 | 0ms |
+| Tab 新页面进入 | 从目标侧 100% 滑入 | `--ease-tab-in` | 450ms |
+| Tab 旧页面退出 | 反向移动 8%，同时淡出 | `--ease-tab-out` | 375ms |
+| 底部 Tab 选中胶囊 | 滑到目标 Tab | `--ease-tab-in` | 450ms |
+| 支出/收入、月/年分段底块 | 横向滑动 | `--spring-snappy` | 360ms |
+| 明细长按 | 缩至 97%，按压底色渐显 | `linear` | 500ms |
+| 明细提前松手恢复 | `scale(.97) → scale(1)` | `--spring-snappy` | 280ms |
+| 明细按压底色消失 | `opacity: 1 → 0` | `--ease-out` | 160ms |
+| 左滑展开、收起、手势演示 | 横向移动到目标位置 | `--ease-settle` | 280ms |
+| 分类、模板、周期账单排序让位 | 纵向移动一个行高 | `--ease-settle` | 280ms |
+| 上下文菜单、模板菜单打开 | `scale(.84) → scale(1)`，同时淡入 | `--spring-snappy` | 280ms |
+| 月份内容切换 | 从左右 14px 移入，透明度从 .45 恢复 | `--ease-settle` | 280ms |
+| 撤销条出现 | 上移 16px，同时淡入 | `--spring-snappy` | 360ms |
+| 撤销条消失 | 淡出 | `--ease-out` | 160ms |
+| 环形图进入 | `scale(.9) rotate(-90deg) → 原位` | `--ease-settle` | 360ms |
+| 环形图选中 | 其他环段透明度降至 .3 | `--ease-out` | 160ms |
+| 分类选中轻弹 | `.86 → 1.016 → 1` | `--ease-settle` | 280ms |
+| 普通按钮、键盘按下 | 缩至 94% | `--ease-out` | 80ms |
+| 玻璃圆钮按下 | 缩至 90% | `--ease-out` | 80ms |
+| Tab 按下 | 缩至 92% | `--ease-out` | 80ms |
+| 按钮松手 | 恢复原大小 | `--spring-snappy` | 280ms |
+| 保存金额反馈 | `1 → .94 → 1`，透明度同步变化 | `--ease-out` | 160ms |
+| 无效输入抖动 | `0 → -7 → 7 → -5 → 5 → 0px` | `--ease-shake` | 280ms |
+
+按压底色和圆角继续直接切换，不给 `background`、`box-shadow`、`border-radius`、`width`、`height` 和滤镜加动画。
 
 Sheet 内容在顶部时，从面板任何位置往下拉都会拖动整个 Sheet（排序把手除外；横向滑动和内容还能往上滚时交给浏览器）。下拉超过 100px，或下拉至少 12px 且末段速度达到 0.65px/ms 时关闭。页面根节点禁止回弹，Sheet 里的滑动不会带动背后的页面。顶栏和记一笔的金额、日期、键盘区域关掉浏览器平移（`touch-action: none`），下拉方向在第一次移动时就确定，否则 iOS 会先开始自己的平移，拖动就接不上了。关闭开始即释放模态层。各 Tab 独立记住滚动位置，切页时底栏固定。
 

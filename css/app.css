@@ -41,12 +41,16 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
-/* 液态玻璃：只给 Tab 栏、加号按钮、Sheet 顶部按钮用 */
+/* 液态玻璃：底色和阴影所有玻璃按钮共用 */
 .glass {
   background: var(--glass);
+  box-shadow: 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-hi), 0 4px 14px rgba(var(--shadow), .07);
+}
+
+/* 模糊只留给两处常驻的悬浮控件。Sheet 里的圆钮背后是纯色，模糊看不出区别，却会增加合成成本。 */
+.dock nav.glass, .plus.glass {
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 0 0 .5px var(--glass-edge), inset 0 1px 0 var(--glass-hi), 0 4px 14px rgba(var(--shadow), .07);
 }
 
 #app {
@@ -176,7 +180,8 @@ body::after {
 .template-menu .num, .templates .num { margin-left: auto; color: var(--label-2); font-weight: 400; }
 .template-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
 
-body:has(.sheet-layer[open]) #app {
+/* 只看直接子元素：嵌套面板挂在父 dialog 里，子面板关闭时背景不会提前恢复 */
+body:has(> .sheet-layer[open]) #app {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -204,14 +209,14 @@ body:has(.sheet-layer[open]) #app {
   inset: 0;
   background: var(--dim);
   opacity: 0;
-  transition: opacity var(--duration-close) var(--ease-out);
+  transition: opacity var(--duration-close) var(--ease-sheet-close);
 }
 
 .sheet-layer.shown::before { opacity: 1; }
-#app, .dock { transition: transform var(--duration-close) var(--ease-out); }
-body:has(.sheet-layer[open], .sheet-layer.closing) { background: rgb(var(--shadow)); }
-body:has(.sheet-layer[open], .sheet-layer.closing) #app { border-radius: var(--radius-sheet); }
-body:has(.sheet-layer.shown) :is(#app, .dock) {
+#app, .dock { transition: transform var(--duration-close) var(--ease-sheet-close); }
+body:has(> .sheet-layer:is([open], .closing)) { background: rgb(var(--shadow)); }
+body:has(> .sheet-layer:is([open], .closing)) #app { border-radius: var(--radius-sheet); }
+body:has(> .sheet-layer.shown) :is(#app, .dock) {
   transform: scale(.96);
   transition: transform var(--duration-open) var(--spring);
 }
@@ -220,6 +225,9 @@ body:has(.sheet-layer.shown) :is(#app, .dock) {
   transition-timing-function: var(--spring);
 }
 .shown > .sheet { transform: translateY(0); }
+/* 松手归位是手指放开后的收尾，不沿用打开时的弹性曲线 */
+.shown > .sheet.returning { transition: transform var(--duration-return) var(--ease-settle); }
+.sheet-layer.closing > .sheet.flick { transition-timing-function: var(--ease-out); }
 .sheet {
   position: absolute;
   inset: max(52px, env(safe-area-inset-top)) 8px 8px;
@@ -231,7 +239,9 @@ body:has(.sheet-layer.shown) :is(#app, .dock) {
   /* 滚到顶再往下拉交给拖动关闭，不要内容自己回弹 */
   overscroll-behavior: none;
   transform: translateY(calc(100% + 32px));
-  transition: transform var(--duration-close) var(--ease-out);
+  transition: transform var(--duration-close) var(--ease-sheet-close);
+  /* 面板存续期间一直保持合成层，拖动时不用临时建层 */
+  will-change: transform;
 }
 
 .grabber {
@@ -267,11 +277,11 @@ body:has(.sheet-layer.shown) :is(#app, .dock) {
 :root { --direction: 1; }
 :root[data-direction=previous] { --direction: -1; }
 ::view-transition-old(root) {
-  animation: page-out var(--duration-close) var(--ease-out) both;
+  animation: page-out var(--duration-tab-out) var(--ease-tab-out) both;
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
-  animation: page-in var(--duration-slide) var(--spring-snappy) both;
+  animation: page-in var(--duration-tab-in) var(--ease-tab-in) both;
   mix-blend-mode: normal;
 }
 @keyframes page-in {
@@ -285,9 +295,11 @@ body:has(.sheet-layer.shown) :is(#app, .dock) {
   content: '';
   position: absolute;
   pointer-events: none;
-  transition: transform var(--duration-slide) var(--spring-snappy);
 }
+/* 底栏胶囊跟着页面切换同步放慢；分段控件保持灵敏 */
+.segment::before { transition: transform var(--duration-slide) var(--spring-snappy); }
 .dock nav::before {
+  transition: transform var(--duration-tab-in) var(--ease-tab-in);
   inset: 4px auto 4px 4px;
   width: calc((100% - 8px) / 3);
   border-radius: var(--radius-card);
@@ -323,11 +335,11 @@ button:enabled:active:not(.record-content), .tap:active, .fields label:active {
 @keyframes menu-in {
   from { transform: scale(.84); opacity: 0; }
 }
-.month-in { animation: month-in var(--duration-pop) var(--spring-snappy); }
+.month-in { animation: month-in var(--duration-pop) var(--ease-settle); }
 @keyframes month-in {
   from { transform: translateX(var(--month-offset)); opacity: .45; }
 }
-.shake { animation: shake var(--duration-pop) var(--ease-out); }
+.shake { animation: shake var(--duration-pop) var(--ease-shake); }
 @keyframes shake {
   20% { transform: translateX(-7px); }
   40% { transform: translateX(7px); }
@@ -338,6 +350,6 @@ button:enabled:active:not(.record-content), .tap:active, .fields label:active {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-  body:has(.sheet-layer) :is(#app, .dock) { transform: none; border-radius: 0; }
+  body:has(> .sheet-layer) :is(#app, .dock) { transform: none; border-radius: 0; }
   button:enabled:active:not(.record-content), .tap:active, .fields label:active { transform: none; opacity: .7; }
 }

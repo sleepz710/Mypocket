@@ -7,8 +7,6 @@
 .details-header h1 { margin-right: auto; }
 .month-picker, .details-header > button {
   border-radius: var(--radius-group);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .month-picker { padding: 0 4px; font-size: 15px; font-weight: 600; white-space: nowrap; }
@@ -117,6 +115,8 @@
 }
 
 #details .record-row { transition: transform var(--duration-pop) var(--spring-snappy); }
+/* 只在手指滑动时单独合成，静止的行不占合成层 */
+.record-row.swiping .record-content { will-change: transform; }
 #details .record-row::after {
   content: '';
   position: absolute;
@@ -126,9 +126,10 @@
   opacity: 0;
   transition: opacity var(--duration-feedback) var(--ease-out);
 }
-#details .holding::after { opacity: 1; transition-duration: var(--duration-open); }
+/* 长按是匀速进行的，用 linear 而不是曲线，手指不会觉得它先快后慢 */
+#details .holding::after { opacity: 1; transition: opacity var(--duration-hold) linear; }
 @media (prefers-reduced-motion: no-preference) {
-  #details .record-row.holding { transform: scale(.97); transition: transform var(--duration-open) var(--ease-out); }
+  #details .record-row.holding { transform: scale(.97); transition: transform var(--duration-hold) linear; }
 }
 
 .record-actions { position: absolute; inset: 0 0 0 auto; display: flex; }
@@ -157,7 +158,7 @@
 .record-menu [data-value=delete] { color: var(--danger); }
 
 .record-content {
-  transition: transform var(--duration-pop) var(--spring-snappy);
+  transition: transform var(--duration-pop) var(--ease-settle);
   touch-action: pan-y;
   position: absolute;
   inset: 0;
