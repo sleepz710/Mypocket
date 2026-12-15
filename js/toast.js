@@ -3,14 +3,18 @@ import { haptic } from './haptic.js';
 const toast = document.querySelector('#toast');
 let timer;
 
+function hideToast() {
+  toast.inert = true;
+}
+
 export function showToast(text, onUndo) {
   clearTimeout(timer);
   toast.querySelector('span').textContent = text;
-  toast.hidden = false;
+  toast.inert = false;
   toast.querySelector('button').onclick = () => {
-    toast.hidden = true;
+    hideToast();
     haptic();
     onUndo();
   };
-  timer = setTimeout(() => { toast.hidden = true; }, 4000);
+  timer = setTimeout(hideToast, 4000);
 }

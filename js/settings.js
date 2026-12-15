@@ -22,11 +22,12 @@ function lastBackup(time) {
 }
 
 function row(action, label, color, iconName, trailing) {
+  const tag = action === 'toggle' ? 'label' : 'div';
   return `
-    <div class="setting-row" data-action="${action}">
+    <${tag} class="setting-row" data-action="${action}">
       <span class="setting-tile" style="background:${color}">${icon(iconName, 18, 2)}</span>
       <span class="setting-main"><span class="setting-label">${label}</span>${trailing}</span>
-    </div>`;
+    </${tag}>`;
 }
 
 function value(text) {
@@ -34,7 +35,7 @@ function value(text) {
 }
 
 function toggle(key, label) {
-  return `<button class="switch" role="switch" data-key="${key}" aria-label="${label}" aria-checked="${data.settings[key]}"><span></span></button>`;
+  return `<input type="checkbox" switch class="switch" data-key="${key}" aria-label="${label}" ${data.settings[key] ? 'checked' : ''}>`;
 }
 
 function swatches() {
@@ -77,10 +78,6 @@ const actions = {
   budget: openBudget,
   categories: () => openCategories('expense'),
   templates: openTemplates,
-  toggle: row => {
-    const { key } = row.querySelector('.switch').dataset;
-    saveSettings({ [key]: !data.settings[key] });
-  },
   theme: (row, target) => {
     if (target.value) saveSettings({ theme: target.value });
   },
@@ -96,12 +93,20 @@ const actions = {
 
 export function mountSettings(page) {
   page.classList.add('settings');
+  // saveSettings 同步通知订阅者，保留正在滑动的系统开关。
+  let switching = false;
+  page.onchange = ({ target }) => {
+    switching = true;
+    saveSettings({ [target.dataset.key]: target.checked });
+    switching = false;
+  };
   function render() {
+    if (switching) return;
     page.innerHTML = markup();
   }
   page.onclick = event => {
     const row = event.target.closest('[data-action]');
-    if (!row) return;
+    if (!row || row.dataset.action === 'toggle') return;
     haptic();
     actions[row.dataset.action](row, event.target.closest('button') ?? event.target);
   };

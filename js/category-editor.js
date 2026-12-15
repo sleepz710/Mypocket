@@ -81,7 +81,7 @@ export function openCategories(kind = 'expense') {
     list.innerHTML = categoriesOf(kind).map(category => `
       <div class="edit-row" data-id="${category.id}">
         ${tile(category)}<button class="edit-name"></button>
-        <button class="switch" role="switch" aria-label="在记一笔里显示" aria-checked="${!category.hidden}"><span></span></button>
+        <input type="checkbox" switch class="switch" aria-label="在记一笔里显示" ${category.hidden ? '' : 'checked'}>
         <span class="handle">${icon('grip', 20, 2)}</span>
       </div>`).join('');
     for (const row of list.children) row.querySelector('.edit-name').textContent = find(row.dataset.id).name;
@@ -99,9 +99,11 @@ export function openCategories(kind = 'expense') {
     if (!button) return;
     const category = find(button.closest('[data-id]').dataset.id);
     haptic();
-    if (button.matches('.switch')) saveCategory({ id: category.id, hidden: !category.hidden });
-    else rename(category);
+    rename(category);
     render();
+  };
+  list.onchange = ({ target }) => {
+    saveCategory({ id: target.closest('[data-id]').dataset.id, hidden: !target.checked });
   };
   bindReorder(list, ids => {
     ids.forEach((id, order) => {

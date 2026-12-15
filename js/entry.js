@@ -3,6 +3,7 @@ import { evaluate, press } from './calc.js';
 import { dateLabel, plainAmount, today, nowTime } from './format.js';
 import { haptic } from './haptic.js';
 import { icon } from './icons.js';
+import { shake } from './editor.js';
 import { openSheet } from './sheet.js';
 import { renderTemplates } from './templates.js';
 import { showToast } from './toast.js';
@@ -94,8 +95,13 @@ function bindCategories(panel, initial, close) {
     const button = event.target.closest('button');
     if (!button) return;
     haptic();
-    if (button.value) selectCategory(button.value);
-    else {
+    if (button.value) {
+      selectCategory(button.value);
+      const tile = button.firstElementChild;
+      tile.classList.add('pop');
+      for (const animation of tile.getAnimations()) animation.currentTime = 0;
+      tile.onanimationend = () => tile.classList.remove('pop');
+    } else {
       close();
       document.dispatchEvent(new CustomEvent('editcategories', { detail: selection.kind }));
     }
@@ -123,9 +129,10 @@ function bindKeyboard(panel, initial, { minimum, maximum }, save) {
   function finish() {
     const total = evaluate(expression);
     if (total < minimum || total > maximum) {
-      amount.animate([0, -7, 7, -5, 5, 0].map(offset => ({ transform: `translateX(${offset}px)` })), 280);
-      return;
+      return shake(amount);
     }
+    amount.classList.remove('shake');
+    amount.classList.add('saved');
     save(total);
   }
 

@@ -21,10 +21,7 @@
 .setting-value { color: var(--label-2); white-space: nowrap; }
 .setting-main > svg { flex: none; color: var(--label-3); }
 
-.switch { flex: none; display: flex; width: 58px; height: 30px; padding: 2px; border-radius: 15px; background: var(--fill); transition: background-color .2s; }
-.switch span { width: 36px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); transition: transform .3s var(--ease); }
-.switch[aria-checked="true"] { background: var(--income); }
-.switch[aria-checked="true"] span { transform: translateX(18px); }
+.switch { flex: none; margin: 0; accent-color: var(--income); }
 
 .swatches { display: flex; gap: 10px; }
 .swatches button { position: relative; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch); }
@@ -42,7 +39,7 @@
 .editor-body { display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
 .editor .edit-list, .editor .form-group { background: var(--key); }
 
-.edit-row { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding-left: 16px; background: inherit; transition: transform .25s var(--ease); }
+.edit-row { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding-left: 16px; background: inherit; transition: transform var(--duration-pop) var(--spring-snappy); }
 .edit-row + .edit-row::before { content: ''; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid var(--sep); }
 .edit-row.dragging { z-index: 1; transition: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
 .edit-tile { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; }

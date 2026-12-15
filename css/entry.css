@@ -41,10 +41,13 @@
 }
 
 .segment button::after { content: ''; position: absolute; inset: -6px 0; }
-.segment [aria-pressed=true] {
+.segment [aria-pressed=true] { font-weight: 600; }
+.segment::before {
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 2px);
+  border-radius: 16px;
   background: var(--key);
   box-shadow: 0 2px 6px rgba(var(--shadow), .1);
-  font-weight: 600;
 }
 
 .templates {
@@ -153,3 +156,16 @@
 .refund-info div { display: flex; justify-content: space-between; gap: 12px; }
 .refund-info div:last-child { font-size: 13px; color: var(--label-2); }
 .refund-info span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.categories .pop { animation: category-pop var(--duration-pop) var(--spring-snappy); }
+@keyframes category-pop {
+  from { transform: scale(.86); }
+  48% { transform: scale(1.016); }
+}
+.amount.saved {
+  transform-origin: right center;
+  animation: saved var(--duration-feedback) var(--ease-out);
+}
+@keyframes saved {
+  40% { transform: scale(.94); opacity: .68; }
+}

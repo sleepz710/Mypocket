@@ -10,7 +10,9 @@ export function pick(anchor, options, current, onPick) {
   const menu = layer.firstElementChild;
   const { top, bottom, right } = anchor.getBoundingClientRect();
   menu.style.left = `${right - menu.offsetWidth - 16}px`;
-  menu.style.top = `${bottom + menu.offsetHeight + 16 <= innerHeight ? bottom + 6 : top - menu.offsetHeight - 6}px`;
+  const below = bottom + menu.offsetHeight + 16 <= innerHeight;
+  menu.style.transformOrigin = below ? 'right top' : 'right bottom';
+  menu.style.top = `${below ? bottom + 6 : top - menu.offsetHeight - 6}px`;
   layer.onclick = event => {
     layer.remove();
     const button = event.target.closest('button');

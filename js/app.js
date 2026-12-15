@@ -14,6 +14,7 @@ import { exportBackup, importBackup } from './backup.js';
 import { exportCsv } from './csv.js';
 import { enableOffline } from './offline.js';
 
+document.addEventListener('touchstart', () => {}, { passive: true });
 await load();
 setPrivacy(data.settings.hideAmountsOnLaunch);
 applyAppearance();
@@ -33,7 +34,11 @@ app.insertAdjacentHTML('afterend', `
   <div class="menu-layer" hidden><div class="template-menu" aria-label="常用模板"></div></div>`);
 
 const nav = document.querySelector('.dock nav');
+const positions = new Map();
+let current;
 function selectPage(id) {
+  if (current) positions.set(current, app.scrollTop);
+  current = id;
   for (const button of nav.children) {
     const selected = button.value === id;
     document.getElementById(button.value).hidden = !selected;
@@ -41,17 +46,29 @@ function selectPage(id) {
     else button.removeAttribute('aria-current');
   }
   if (id === 'stats') renderStats();
+  app.scrollTop = positions.get(id) ?? 0;
 }
 
 const renderStats = mountStats(document.querySelector('#stats'));
 selectPage('details');
 mountDetails(document.querySelector('#details'));
 mountSettings(document.querySelector('#settings'));
+let transition;
+document.addEventListener('pointerdown', () => transition?.skipTransition(), { passive: true });
 nav.onclick = event => {
   const button = event.target.closest('button');
-  if (!button) return;
+  if (!button || button.value === current) return;
   haptic();
-  selectPage(button.value);
+  const change = () => selectPage(button.value);
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  const buttons = [...nav.children];
+  document.documentElement.dataset.direction = buttons.indexOf(button) > buttons.indexOf(nav.querySelector('[aria-current]'))
+    ? 'next' : 'previous';
+  const active = document.startViewTransition(change);
+  transition = active;
+  active.finished.then(() => {
+    if (transition === active) transition = null;
+  });
 };
 document.addEventListener('editcategories', event => openCategories(event.detail));
 document.addEventListener('editbudget', openBudget);
