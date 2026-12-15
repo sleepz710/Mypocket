@@ -88,7 +88,7 @@
   padding: 16px 16px 4px;
 }
 .stats-composition h2 { margin: 0; color: var(--label); font-size: 17px; line-height: 22px; font-weight: 600; }
-.stats-empty { text-align: center; padding: 24px 0; }
+.stats-empty { display: grid; justify-items: center; gap: 8px; padding: 16px 0 24px; }
 .stats-row, .stats-body { display: flex; align-items: center; gap: 12px; }
 .stats-row { height: 60px; padding-left: 16px; color: var(--label); font-size: 15px; line-height: 20px; }
 .stats-body, .stats-category { flex: 1; min-width: 0; }

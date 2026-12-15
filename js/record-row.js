@@ -22,7 +22,10 @@ export function recordRow(record, category, expense) {
   tile.style.color = `var(--ink-${category.hue})`;
   const [title, meta] = row.querySelector('.record-text').children;
   title.textContent = note || category.name;
-  meta.textContent = `${category.name} · ${time}`;
+  const name = document.createElement('span');
+  name.textContent = category.name;
+  if (note) name.style.color = tile.style.color;
+  meta.append(name, ` · ${time}`);
   if (expense) {
     const source = document.createElement('small');
     source.className = 'refund-source';

@@ -1,5 +1,7 @@
 import { data, onChange, saveSettings, clearAll } from './store.js';
-import { formatAmount } from './format.js';
+import { formatAmount, today } from './format.js';
+import { onPrivacyChange } from './privacy.js';
+import { summarizeOverview } from './summary.js';
 import { icon } from './icons.js';
 import { pick } from './menu.js';
 import { openBudget } from './budget-editor.js';
@@ -47,13 +49,29 @@ function section(title, footer, rows) {
   return `<section><h2>${title}</h2><div class="setting-group">${rows.join('')}</div><p>${footer}</p></section>`;
 }
 
+function overview() {
+  const { count, days, expense, balance, average } = summarizeOverview(data.records, today());
+  return `
+    <div class="setting-group overview">
+      <header>
+        <img src="icons/icon-180.png" width="56" height="56" alt="">
+        <div><b>MyPocket</b>已记 ${count.toLocaleString('en-US')} 笔 · 用了 ${days} 天</div>
+      </header>
+      <div class="overview-totals">
+        <div>本月支出<b class="num">${formatAmount(expense, '¥')}</b></div>
+        <div>本月结余<b class="num">${formatAmount(balance, '¥')}</b></div>
+        <div>日均<b class="num">${formatAmount(average, '¥')}</b></div>
+      </div>
+    </div>`;
+}
+
 function markup() {
   const { monthlyBudget, appearance, backupReminderDays, lastBackupAt } = data.settings;
   const templates = data.templates.filter(item => !item.deleted).length;
   const recurrings = data.recurrings.filter(item => !item.deleted).length;
-  const records = data.records.filter(item => !item.deleted).length;
   return `
     <h1 class="large-title">设置</h1>
+    ${overview()}
     ${section('记账', '打开 App 直接弹出记账键盘，记完自动收起。', [
       row('budget', '月预算', '#6266C8', 'budget', value(monthlyBudget ? formatAmount(monthlyBudget, '¥').replace(/\.00$/, '') : '未设置')),
       row('categories', '分类管理', '#BF7F52', 'category', value(`${data.categories.length} 个`)),
@@ -73,7 +91,7 @@ function markup() {
       row('reminder', '备份提醒', '#BF7F52', 'reminder', value(labelOf(reminders, backupReminderDays))),
     ])}
     <button class="clear-data" data-action="clear">清空所有数据</button>
-    <p class="version num">MyPocket 1.0 · 已记 ${records.toLocaleString('en-US')} 笔</p>`;
+    <p class="version num">MyPocket 1.0</p>`;
 }
 
 const actions = {
@@ -114,5 +132,9 @@ export function mountSettings(page) {
     actions[row.dataset.action](row, event.target);
   };
   onChange(render);
+  onPrivacyChange(render);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) render();
+  });
   render();
 }

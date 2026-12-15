@@ -123,7 +123,9 @@ function bindKeyboard(panel, initial, { minimum, maximum }, save) {
   function display() {
     formula.textContent = /[+-]/.test(expression) ? expression.replaceAll('+', ' + ').replaceAll('-', ' − ') : '';
     formula.scrollLeft = formula.scrollWidth;
-    amount.textContent = plainAmount(evaluate(expression), '¥');
+    const total = evaluate(expression);
+    amount.textContent = plainAmount(total, '¥');
+    amount.classList.toggle('zero', total === 0);
     amount.style.fontSize = '';
     if (amount.scrollWidth > amount.clientWidth) {
       amount.style.fontSize = `${Math.floor(40 * amount.clientWidth / amount.scrollWidth)}px`;

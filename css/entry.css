@@ -87,7 +87,8 @@
 .current span:last-child { max-width: 20vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .readout .num { flex: 1; min-width: 0; text-align: right; white-space: nowrap; }
 .expression { height: 20px; font-size: 15px; line-height: 20px; color: var(--label-2); overflow: hidden; }
-.amount { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -.3px; }
+.amount { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -.3px; color: var(--label); }
+.amount.zero { color: var(--label-3); }
 
 .entry .categories {
   display: grid;
@@ -108,7 +109,7 @@
   color: var(--label-2);
 }
 
-.categories [aria-pressed=true] { color: var(--label); font-weight: 600; }
+.categories [aria-pressed=true] { color: var(--accent-text); font-weight: 600; }
 .categories [aria-pressed=true] span, .current span:first-child, .keyboard [data-value="完成"] {
   background: var(--accent);
   color: var(--on-accent);

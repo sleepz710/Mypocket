@@ -3,6 +3,7 @@ import { dateLabel, formatAmount, monthDay, plainAmount, today } from './format.
 import { openEditor } from './editor.js';
 import { openEntry } from './entry.js';
 import { recordRow } from './record-row.js';
+import { illustration } from './illustrations.js';
 
 // 只渲染前 100 条，关键词越具体结果越少
 const limit = 100;
@@ -38,7 +39,6 @@ function renderResults(container, records) {
 }
 
 function summary(records) {
-  if (!records.length) return '没有找到';
   const spent = records.reduce((sum, record) => sum + (record.kind === 'expense' ? record.amount : record.kind === 'refund' ? -record.amount : 0), 0);
   const more = records.length > limit ? `，只显示最近 ${limit} 笔` : '';
   return `${records.length} 笔 · 支出 ${formatAmount(spent, '¥')}${more}`;
@@ -56,7 +56,11 @@ export function openSearch() {
   function update() {
     const query = input.value.trim().toLowerCase();
     const records = query ? search(query) : [];
-    note.textContent = query ? summary(records) : '';
+    note.textContent = records.length ? summary(records) : '';
+    if (query && !records.length) {
+      results.innerHTML = `<div class="details-empty form-note">${illustration('search')}没有找到</div>`;
+      return;
+    }
     renderResults(results, records);
   }
 

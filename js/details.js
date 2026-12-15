@@ -4,7 +4,8 @@ import { icon } from './icons.js';
 import { bindRecordActions } from './record-actions.js';
 import { month, mountMonthPicker, onMonthChange } from './month.js';
 import { amountsHidden, onPrivacyChange, setPrivacy } from './privacy.js';
-import { summarizeMonth } from './summary.js';
+import { spendingInsight, summarizeMonth } from './summary.js';
+import { illustration } from './illustrations.js';
 import { mountReminder } from './reminder.js';
 import { recordRow } from './record-row.js';
 import { openSearch } from './search.js';
@@ -49,12 +50,35 @@ function summaryMarkup({ expense, income, balance, budget }) {
     ${budgetMarkup(budget)}`;
 }
 
+function appendInsight(card, insight) {
+  if (!insight) return;
+  const { type, days, percent } = insight;
+  let symbol, text;
+  if (type === 'over') {
+    symbol = 'warning';
+    text = `已超出预算 ${formatAmount(insight.amount, '¥')}` + (days ? `，后面 ${days} 天尽量少花` : '');
+  } else if (type === 'category') {
+    const category = data.categories.find(item => item.id === insight.categoryId);
+    symbol = category.icon;
+    text = `${category.name}花得最多，占 ${percent}%`;
+  } else {
+    symbol = 'down';
+    text = `比上月${insight.current ? '同期' : ''}${type === 'less' ? '少' : '多'}花 ${percent || '不到 1'}%`;
+  }
+  const line = document.createElement('div');
+  line.className = `insight ${type}`;
+  line.innerHTML = icon(symbol, 16, 2);
+  line.append(text);
+  card.append(line);
+}
+
 function renderDays(list, { days, refundSources }, now) {
   if (!days.length) {
-    list.innerHTML = '<div class="details-empty">这个月还没有记账<button>记一笔</button></div>';
+    list.innerHTML = `<div class="details-empty">${illustration('pocket')}这个月还没有记账<button>记一笔</button></div>`;
     return;
   }
   const categories = new Map(data.categories.map(category => [category.id, category]));
+  const peak = Math.max(...days.map(day => day.expense));
   list.replaceChildren(...days.map(day => {
     const group = document.createElement('section');
     const label = dateLabel(day.date, now);
@@ -63,7 +87,10 @@ function renderDays(list, { days, refundSources }, now) {
     group.innerHTML = `
       <h2 class="day-heading">
         <span><b>${label === date ? '周' + '日一二三四五六'[weekday] : label}</b> ${date}</span>
-        <span class="num">${day.expense ? '支出 ' + formatAmount(day.expense, '¥') : ''}</span>
+        <span class="day-total num">
+          ${day.expense > 0 ? `<span class="day-track" aria-hidden="true"><span style="width:${day.expense / peak * 100}%"></span></span>` : ''}
+          ${day.expense ? '支出 ' + formatAmount(day.expense, '¥') : ''}
+        </span>
       </h2>
       <div class="day-records"></div>`;
     const rows = group.lastElementChild;
@@ -107,6 +134,7 @@ export function mountDetails(page) {
     renderMonth(date);
     renderReminder();
     card.innerHTML = summaryMarkup(summary);
+    appendInsight(card, spendingInsight(data.records, month, summary.budget, date));
     renderCalendar(summary, date);
     if (calendar.hidden) renderDays(list, summary, now);
     tip.hidden = !calendar.hidden || !summary.days.length || data.settings.tips.swipe;

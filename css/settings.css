@@ -31,6 +31,22 @@
 .clear-data { height: 52px; border-radius: var(--radius-card); background: var(--card); font-size: 17px; color: var(--danger); }
 .settings .version { text-align: center; }
 
+.overview { padding: 16px; color: var(--label-2); font-size: 13px; line-height: 18px; }
+.overview header { display: flex; align-items: center; gap: 12px; }
+.overview img { border-radius: 13px; }
+.overview b { display: block; color: var(--label); font-size: 17px; line-height: 22px; font-weight: 600; }
+.overview header b { margin-bottom: 3px; }
+.overview-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: .5px solid var(--sep);
+  text-align: center;
+}
+.overview-totals b { margin-top: 2px; overflow-wrap: anywhere; }
+
 /* 设置里打开的编辑 Sheet */
 .editor { display: flex; flex-direction: column; gap: 14px; padding-top: 23px; }
 .editor header { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }

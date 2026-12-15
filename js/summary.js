@@ -12,6 +12,36 @@ function signedAmount(record) {
   return record.kind === 'refund' ? -record.amount : record.amount;
 }
 
+export function summarizeOverview(records, today) {
+  const month = today.slice(0, 7);
+  let count = 0, first = null, expense = 0, income = 0;
+  for (const record of records) {
+    if (record.deleted) continue;
+    count++;
+    if (!first || record.date < first) first = record.date;
+    if (!record.date.startsWith(month)) continue;
+    if (record.kind === 'income') income += record.amount;
+    else expense += signedAmount(record);
+  }
+  const days = first && first <= today ? (Date.parse(today) - Date.parse(first)) / 86400000 + 1 : 0;
+  const average = Math.round(expense / monthPeriod(month, today).elapsed);
+  return { count, days, expense, balance: income - expense, average };
+}
+
+export function spendingInsight(records, month, budget, today) {
+  if (budget && budget.remaining < 0) {
+    const { length, elapsed } = monthPeriod(month, today);
+    return { type: 'over', amount: -budget.remaining, days: length - elapsed };
+  }
+  const { hasData, current, change, rows, total } = summarizeStats(records, month, 'expense', today);
+  if (!hasData) return null;
+  if (change) {
+    return { type: change < 0 ? 'less' : 'more', current, percent: Math.round(Math.abs(change) * 100) };
+  }
+  if (total <= 0) return null;
+  return { type: 'category', categoryId: rows[0].categoryId, percent: Math.round(rows[0].share * 100) };
+}
+
 export function summarizeMonth(records, month, monthlyBudget, today) {
   const { length, current, elapsed } = monthPeriod(month, today);
   const groups = new Map();

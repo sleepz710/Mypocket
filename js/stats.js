@@ -4,6 +4,7 @@ import { onPrivacyChange } from './privacy.js';
 import { formatAmount, today } from './format.js';
 import { summarizeStats } from './summary.js';
 import { icon } from './icons.js';
+import { illustration } from './illustrations.js';
 
 function comparison({ current, change }) {
   if (change === null) return '';
@@ -101,7 +102,7 @@ function renderComposition(card, name, { count, rows, hasData }) {
   card.innerHTML = `<header><h2>${name}构成</h2>${count ? `全部 ${count} 类` : ''}</header>`;
   if (!count) {
     const message = hasData ? '退款后没有正支出分类' : `这个月没有${name}`;
-    card.insertAdjacentHTML('beforeend', `<div class="stats-empty">${message}</div>`);
+    card.insertAdjacentHTML('beforeend', `<div class="stats-empty">${illustration('coins')}${message}</div>`);
     return;
   }
   const categories = new Map(data.categories.map(category => [category.id, category]));
