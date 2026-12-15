@@ -1,6 +1,5 @@
 import { data, refundsFor } from './store.js';
 import { openEntry, deleteEntry } from './entry.js';
-import { haptic } from './haptic.js';
 
 function recordFor(row) {
   return data.records.find(record => record.id === row.dataset.id);
@@ -15,9 +14,9 @@ function showMenu(layer, row, clientX) {
   const record = recordFor(row);
   const menu = layer.firstElementChild;
   menu.innerHTML = `
-    <button value="copy">复制成新的一笔</button>
-    ${refundable(record) ? '<button value="refund">标记退款</button>' : ''}
-    <button value="delete">删除</button>`;
+    <label for="haptic" class="tap" data-value="copy" role="button">复制成新的一笔</label>
+    ${refundable(record) ? '<label for="haptic" class="tap" data-value="refund" role="button">标记退款</label>' : ''}
+    <label for="haptic" class="tap" data-value="delete" role="button">删除</label>`;
   layer.hidden = false;
   const { top, bottom } = row.getBoundingClientRect();
   const left = Math.min(clientX - menu.offsetWidth / 2, layer.clientWidth - menu.offsetWidth - 16);
@@ -28,7 +27,7 @@ function showMenu(layer, row, clientX) {
   layer.onclick = event => {
     layer.hidden = true;
     const { kind, amount, categoryId, note, refundOf } = record;
-    switch (event.target.value) {
+    switch (event.target.closest('.tap')?.dataset.value) {
       case 'copy': return openEntry({ draft: { kind, amount, categoryId, note, refundOf } });
       case 'refund': return openEntry({ refundOf: record });
       case 'delete': return deleteEntry(record);
@@ -92,7 +91,6 @@ export function bindRecordActions(list) {
       skipClick = true;
       gesture = null;
       collapse();
-      haptic();
       showMenu(layer, row, event.clientX);
     }, 500);
   };
@@ -122,14 +120,14 @@ export function bindRecordActions(list) {
     settle(row, expand ? width : 0);
   };
   list.onclick = event => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('button, .tap');
     if (!button || (skipClick && event.detail)) return;
     const row = button.closest('.record-row');
     if (!row) return openEntry();
     if (opened && button.matches('.record-content')) return collapse();
     collapse();
     const record = recordFor(row);
-    if (button.value === 'delete') deleteEntry(record);
+    if (button.dataset.value === 'delete') setTimeout(() => deleteEntry(record));
     else openEntry({ record });
   };
   return reset;

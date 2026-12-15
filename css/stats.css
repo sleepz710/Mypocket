@@ -39,7 +39,7 @@
 
 .stats-pill { position: absolute; inset: 0 0 auto; display: flex; }
 .stats-pill::before { content: ''; width: calc(var(--position) - 58px); }
-.stats-pill output {
+.stats-pill span {
   flex: none;
   min-width: 116px;
   padding: 0 8px;

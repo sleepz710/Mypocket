@@ -8,6 +8,9 @@ export function openSheet(title) {
   // 子面板退出顶层后，仍要画在搜索或管理面板上方。
   const parent = document.querySelector('.sheet-layer[open]:not(:has(.sheet-layer[open]))');
   (parent ?? document.body).append(dialog);
+  // 模态面板外的元素会变成 inert，让唯一的开关跟随最上层面板。
+  const haptic = document.getElementById('haptic');
+  dialog.append(haptic);
   dialog.showModal();
   panel.style.willChange = 'transform';
   // 调用方在本轮任务中填完内容，先绘制一帧初始位置。
@@ -24,6 +27,7 @@ export function openSheet(title) {
     dialog.inert = true;
     dialog.classList.add('closing');
     dialog.close();
+    dialog.parentElement.append(haptic);
     dialog.classList.remove('shown');
     Promise.allSettled(panel.getAnimations().map(animation => animation.finished)).then(() => dialog.remove());
   }

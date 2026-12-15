@@ -1,7 +1,6 @@
 import { data, addRecord, updateRecord, removeRecord, restoreRecord, refundsFor } from './store.js';
 import { evaluate, press } from './calc.js';
 import { dateLabel, plainAmount, today, nowTime } from './format.js';
-import { haptic } from './haptic.js';
 import { icon } from './icons.js';
 import { shake } from './editor.js';
 import { openSheet } from './sheet.js';
@@ -10,8 +9,8 @@ import { showToast } from './toast.js';
 
 const keys = ['1', '2', '3', 'backspace', '4', '5', '6', '+', '7', '8', '9', '-', '.', '0', '完成'];
 const keyboard = keys.map(key => {
-  if (key === 'backspace') return `<button value="backspace" aria-label="删除一位">${icon('backspace', 26)}</button>`;
-  return `<button value="${key}">${key === '-' ? '−' : key}</button>`;
+  if (key === 'backspace') return `<label for="haptic" class="tap" data-value="backspace" aria-label="删除一位" role="button">${icon('backspace', 26)}</label>`;
+  return `<label for="haptic" class="tap" data-value="${key}" role="button">${key === '-' ? '−' : key}</label>`;
 }).join('');
 
 function renderEntry(panel, record) {
@@ -20,9 +19,9 @@ function renderEntry(panel, record) {
     <header>
       <button class="glass" aria-label="关闭">${icon('close', 18, 2.6)}</button>
       <div class="segment" role="group" aria-label="类型">
-        <button value="expense">支出</button><button value="income">收入</button>
+        <label for="haptic" class="tap" data-value="expense" role="button">支出</label><label for="haptic" class="tap" data-value="income" role="button">收入</label>
       </div>
-      ${record ? `<button class="glass delete" aria-label="删除">${icon('trash', 20)}</button>` : '<span></span>'}
+      ${record ? `<label for="haptic" class="tap glass delete" aria-label="删除" role="button">${icon('trash', 20)}</label>` : '<span></span>'}
     </header>
     <div class="templates" aria-label="常用模板"></div>
     <div class="readout">
@@ -47,31 +46,34 @@ function bindCategories(panel, initial, close) {
   function selectCategory(id) {
     selection.categoryId = id;
     current.hidden = !id;
-    panel.querySelector('[value="完成"]').disabled = !id;
+    panel.querySelector('[data-value="完成"]').setAttribute('aria-disabled', !id);
     if (!id) return;
     const category = data.categories.find(item => item.id === id);
     current.firstElementChild.innerHTML = icon(category.icon, 22);
     current.lastElementChild.textContent = category.name;
-    for (const button of grid.querySelectorAll('[value]')) {
-      button.setAttribute('aria-pressed', button.value === id);
+    for (const button of grid.querySelectorAll('[data-value]')) {
+      button.setAttribute('aria-pressed', button.dataset.value === id);
     }
   }
 
   function renderKind(selected) {
     const { kind } = selection;
-    for (const button of segment.children) button.setAttribute('aria-pressed', button.value === kind);
+    for (const button of segment.children) button.setAttribute('aria-pressed', button.dataset.value === kind);
     templates.hidden = kind !== 'expense' || !templates.childElementCount;
     const categories = data.categories.filter(item => item.kind === kind && !item.hidden)
       .sort((first, second) => first.order - second.order);
     grid.replaceChildren();
     for (const category of categories) {
-      const button = document.createElement('button');
-      button.value = category.id;
+      const button = document.createElement('label');
+      button.htmlFor = 'haptic';
+      button.className = 'tap';
+      button.setAttribute('role', 'button');
+      button.dataset.value = category.id;
       button.innerHTML = `<span>${icon(category.icon, 23)}</span>`;
       button.append(category.name);
       grid.append(button);
     }
-    grid.insertAdjacentHTML('beforeend', `<button><span>${icon('edit', 23)}</span>编辑</button>`);
+    grid.insertAdjacentHTML('beforeend', `<label for="haptic" class="tap" role="button"><span>${icon('edit', 23)}</span>编辑</label>`);
     grid.scrollTop = 0;
     selectCategory(selected ?? categories[0]?.id);
   }
@@ -85,18 +87,16 @@ function bindCategories(panel, initial, close) {
   }
 
   segment.onclick = event => {
-    const button = event.target.closest('button');
-    if (!button || button.value === selection.kind) return;
-    haptic();
-    selection.kind = button.value;
+    const button = event.target.closest('.tap');
+    if (!button || button.dataset.value === selection.kind) return;
+    selection.kind = button.dataset.value;
     renderKind();
   };
   grid.onclick = event => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('.tap');
     if (!button) return;
-    haptic();
-    if (button.value) {
-      selectCategory(button.value);
+    if (button.dataset.value) {
+      selectCategory(button.dataset.value);
       const tile = button.firstElementChild;
       tile.classList.add('pop');
       for (const animation of tile.getAnimations()) animation.currentTime = 0;
@@ -137,18 +137,16 @@ function bindKeyboard(panel, initial, { minimum, maximum }, save) {
   }
 
   panel.querySelector('.keyboard').onclick = event => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('.tap');
     if (!button) return;
-    haptic();
-    if (button.value === '完成') return finish();
-    expression = press(expression, button.value);
+    if (button.dataset.value === '完成') return finish();
+    expression = press(expression, button.dataset.value);
     display();
   };
   display();
 }
 
 export function deleteEntry(record) {
-  haptic();
   const refunds = refundsFor(record.id);
   removeRecord(record.id, refunds);
   showToast('已删除', () => restoreRecord(record.id, refunds));
@@ -206,7 +204,7 @@ export function openEntry({ record, draft = {}, refundOf } = {}) {
   date.onchange();
   if (!record && !expense) renderTemplates(panel.querySelector('.templates'), close);
   const selection = bindCategories(panel, expense ? { kind: 'refund', categoryId: expense.categoryId } : initial, close);
-  if (limits.hasRefunds) panel.querySelector('[value=income]').disabled = true;
+  if (limits.hasRefunds) panel.querySelector('[data-value=income]').setAttribute('aria-disabled', 'true');
   if (expense) showRefundInfo(panel, expense, limits.maximum);
   bindKeyboard(panel, initial, limits, amount => {
     const fields = { ...selection, amount, date: date.value, note: note.value };

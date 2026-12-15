@@ -1,6 +1,5 @@
 import { data, load, onChange } from './store.js';
 import { icon } from './icons.js';
-import { haptic } from './haptic.js';
 import { openEntry } from './entry.js';
 import { renderTemplates } from './templates.js';
 import { mountDetails } from './details.js';
@@ -27,7 +26,7 @@ app.innerHTML = pages.map(([id, name]) => `
 app.insertAdjacentHTML('afterend', `
   <div class="dock">
     <nav class="glass" aria-label="主导航">
-      ${pages.map(([id, name, stroke]) => `<button value="${id}">${icon(id, 24, stroke)}${name}</button>`).join('')}
+      ${pages.map(([id, name, stroke]) => `<label for="haptic" class="tap" data-value="${id}" role="button">${icon(id, 24, stroke)}${name}</label>`).join('')}
     </nav>
     <button class="glass plus" aria-label="记一笔，长按弹出常用模板">${icon('plus', 26, 2.6)}</button>
   </div>
@@ -40,8 +39,8 @@ function selectPage(id) {
   if (current) positions.set(current, app.scrollTop);
   current = id;
   for (const button of nav.children) {
-    const selected = button.value === id;
-    document.getElementById(button.value).hidden = !selected;
+    const selected = button.dataset.value === id;
+    document.getElementById(button.dataset.value).hidden = !selected;
     if (selected) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
@@ -56,16 +55,17 @@ mountSettings(document.querySelector('#settings'));
 let transition;
 document.addEventListener('pointerdown', () => transition?.skipTransition(), { passive: true });
 nav.onclick = event => {
-  const button = event.target.closest('button');
-  if (!button || button.value === current) return;
-  haptic();
-  const change = () => selectPage(button.value);
+  const button = event.target.closest('.tap');
+  if (!button || button.dataset.value === current) return;
+  const change = () => selectPage(button.dataset.value);
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
   const buttons = [...nav.children];
   document.documentElement.dataset.direction = buttons.indexOf(button) > buttons.indexOf(nav.querySelector('[aria-current]'))
     ? 'next' : 'previous';
   const active = document.startViewTransition(change);
   transition = active;
+  // 连续快速切换时上一个过渡会被跳过，ready 以 AbortError 结束，这是预期的
+  active.ready.catch(() => {});
   active.finished.then(() => {
     if (transition === active) transition = null;
   });

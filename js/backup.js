@@ -1,7 +1,6 @@
 import { data, replaceAll, saveSettings } from './store.js';
 import { defaultSettings } from './defaults.js';
 import { today } from './format.js';
-import { haptic } from './haptic.js';
 import { shareFile } from './share.js';
 
 export async function exportBackup() {
@@ -47,7 +46,6 @@ picker.onchange = async () => {
   if (!confirm(`导入会覆盖现在的全部数据，备份里有 ${count} 笔记录。继续吗？`)) return;
   const settings = { ...defaultSettings(), ...backup.settings, key: 'settings' };
   await replaceAll({ settings, categories: backup.categories, templates: backup.templates, records: backup.records });
-  haptic();
 };
 
 export function importBackup() {

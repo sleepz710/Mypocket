@@ -1,7 +1,6 @@
 import { data, onChange, saveSettings, clearAll } from './store.js';
 import { formatAmount } from './format.js';
 import { icon } from './icons.js';
-import { haptic } from './haptic.js';
 import { pick } from './menu.js';
 import { openBudget } from './budget-editor.js';
 import { openCategories } from './category-editor.js';
@@ -39,8 +38,8 @@ function toggle(key, label) {
 }
 
 function swatches() {
-  return `<span class="swatches" role="radiogroup" aria-label="主题色">${themes.map(([key, name, hex]) =>
-    `<button role="radio" value="${key}" aria-label="${name}" aria-checked="${data.settings.theme === key}" style="--swatch:${hex}"></button>`).join('')}</span>`;
+  return `<span class="swatches" role="group" aria-label="主题色">${themes.map(([key, name, hex]) =>
+    `<label for="haptic" class="tap" data-value="${key}" aria-label="${name}" aria-pressed="${data.settings.theme === key}" style="--swatch:${hex}" role="button"></label>`).join('')}</span>`;
 }
 
 function section(title, footer, rows) {
@@ -79,7 +78,8 @@ const actions = {
   categories: () => openCategories('expense'),
   templates: openTemplates,
   theme: (row, target) => {
-    if (target.value) saveSettings({ theme: target.value });
+    const swatch = target.closest('.tap');
+    if (swatch) setTimeout(() => saveSettings({ theme: swatch.dataset.value }));
   },
   appearance: row => pick(row, appearances, data.settings.appearance, appearance => saveSettings({ appearance })),
   reminder: row => pick(row, reminders, data.settings.backupReminderDays, days => saveSettings({ backupReminderDays: days })),
@@ -107,8 +107,7 @@ export function mountSettings(page) {
   page.onclick = event => {
     const row = event.target.closest('[data-action]');
     if (!row || row.dataset.action === 'toggle') return;
-    haptic();
-    actions[row.dataset.action](row, event.target.closest('button') ?? event.target);
+    actions[row.dataset.action](row, event.target);
   };
   onChange(render);
   render();

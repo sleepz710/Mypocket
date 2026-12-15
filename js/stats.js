@@ -4,7 +4,6 @@ import { onPrivacyChange } from './privacy.js';
 import { formatAmount, today } from './format.js';
 import { summarizeStats } from './summary.js';
 import { icon } from './icons.js';
-import { haptic } from './haptic.js';
 
 function comparison({ current, change }) {
   if (change === null) return '';
@@ -20,7 +19,7 @@ function dayPosition(day, length) {
 
 function bindChart(chart, { daily, selected, elapsed }) {
   const columns = chart.querySelector('.stats-bars').children;
-  const pill = chart.querySelector('output');
+  const pill = chart.querySelector('.stats-pill span');
   let active = selected;
   function select(day) {
     columns[active - 1].classList.remove('selected');
@@ -30,13 +29,18 @@ function bindChart(chart, { daily, selected, elapsed }) {
     pill.parentElement.style.setProperty('--position', dayPosition(day, daily.length));
   }
   select(selected);
+  let dragging;
+  chart.onclick = event => {
+    if (dragging) event.preventDefault();
+  };
   chart.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0) return;
+    dragging = false;
     chart.setPointerCapture(event.pointerId);
-    haptic();
     const { left, width } = chart.getBoundingClientRect();
     function move(pointer) {
       if (pointer.pointerId !== event.pointerId) return;
+      if (Math.abs(pointer.clientX - event.clientX) > 10) dragging = true;
       const index = Math.floor((pointer.clientX - left) / width * daily.length);
       const day = Math.max(1, Math.min(elapsed, index + 1));
       if (day !== active) select(day);
@@ -62,15 +66,15 @@ function chartMarkup({ daily, average, elapsed, hasData, scale }) {
     ? '<div class="future"></div>'
     : `<div><span style="height:${height(amount)}"></span></div>`).join('') : '';
   return `
-    <div class="stats-chart num" style="--digits:${String(maximum / 100).length}ch">
-      ${hasData ? '<div class="stats-pill"><output></output></div>' : ''}
+    <label ${hasData ? 'for="haptic"' : ''} class="stats-chart num" style="--digits:${String(maximum / 100).length}ch">
+      ${hasData ? '<div class="stats-pill"><span role="status"></span></div>' : ''}
       <div class="stats-plot">
         ${grid}
         ${hasData ? `<div class="stats-average" style="bottom:${height(average)}"></div>
           <div class="stats-bars">${bars}</div>` : ''}
       </div>
       <div class="stats-dates">${dates}</div>
-    </div>`;
+    </label>`;
 }
 
 function categoryRow({ categoryId, others, amount, share }, categories) {
@@ -108,7 +112,7 @@ export function mountStats(page) {
   page.innerHTML = `
     <header class="details-header"><h1 class="large-title">统计</h1><div></div></header>
     <div class="segment" role="group" aria-label="统计类型">
-      <button value="expense">支出</button><button value="income">收入</button>
+      <label for="haptic" class="tap" data-value="expense" role="button">支出</label><label for="haptic" class="tap" data-value="income" role="button">收入</label>
     </div>
     <div class="stats-summary"></div>
     <div class="stats-composition"></div>`;
@@ -120,7 +124,7 @@ export function mountStats(page) {
     if (page.hidden) return;
     const date = today();
     renderMonth(date);
-    for (const button of segment.children) button.setAttribute('aria-pressed', button.value === kind);
+    for (const button of segment.children) button.setAttribute('aria-pressed', button.dataset.value === kind);
     const name = kind === 'expense' ? '支出' : '收入';
     const stats = summarizeStats(data.records, month, kind, date);
     card.innerHTML = `
@@ -136,10 +140,9 @@ export function mountStats(page) {
   }
 
   segment.onclick = event => {
-    const button = event.target.closest('button');
-    if (!button || button.value === kind) return;
-    haptic();
-    kind = button.value;
+    const button = event.target.closest('.tap');
+    if (!button || button.dataset.value === kind) return;
+    kind = button.dataset.value;
     render();
   };
   onChange(render);

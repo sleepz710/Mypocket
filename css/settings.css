@@ -24,9 +24,9 @@
 .switch { flex: none; margin: 0; accent-color: var(--income); }
 
 .swatches { display: flex; gap: 10px; }
-.swatches button { position: relative; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch); }
-.swatches button::after { content: ''; position: absolute; inset: -11px -5px; }
-.swatches [aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--swatch); }
+.swatches .tap { position: relative; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch); }
+.swatches .tap::after { content: ''; position: absolute; inset: -11px -5px; }
+.swatches [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--swatch); }
 
 .clear-data { height: 52px; border-radius: var(--radius-card); background: var(--card); font-size: 17px; color: var(--danger); }
 .settings .version { text-align: center; }
@@ -63,5 +63,5 @@
 .primary { height: 50px; border-radius: 25px; background: var(--accent); color: #FFFFFF; font-size: 17px; font-weight: 600; }
 .danger-button { height: 50px; border-radius: 25px; background: var(--key); color: var(--danger); font-size: 17px; }
 
-.pick-menu button { display: flex; align-items: center; justify-content: space-between; }
+.pick-menu .tap { justify-content: space-between; }
 .pick-menu svg { color: var(--accent-text); }

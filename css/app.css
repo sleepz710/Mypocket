@@ -13,15 +13,21 @@ html, body {
   -webkit-text-size-adjust: 100%;
 }
 
-button {
+button, .tap {
   font: inherit;
   color: inherit;
   border: 0;
   background: none;
   padding: 0;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+
+.tap { display: inline-grid; place-items: center; vertical-align: middle; }
+.tap[aria-disabled="true"] { pointer-events: none; }
 
 input {
   font: inherit;
@@ -87,7 +93,7 @@ body::after {
   border-radius: 30px;
 }
 
-.dock nav button {
+.dock nav .tap {
   position: relative;
   flex: 1;
   display: flex;
@@ -139,7 +145,7 @@ body::after {
   padding: 0 14px 0 18px;
 }
 
-#toast button {
+#toast .tap {
   min-width: 44px;
   height: 44px;
   color: var(--accent-text);
@@ -154,7 +160,7 @@ body::after {
   overflow-y: auto;
 }
 
-.template-menu button, .templates button {
+.template-menu .tap, .templates .tap {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -164,7 +170,7 @@ body::after {
   font-weight: 500;
 }
 
-.template-menu button { width: 100%; min-width: 180px; }
+.template-menu .tap { width: 100%; min-width: 180px; }
 .template-menu .num, .templates .num { margin-left: auto; color: var(--label-2); font-weight: 400; }
 .template-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
 
@@ -281,20 +287,20 @@ body:has(.sheet-layer.shown) :is(#app, .dock) {
   background: var(--fill);
 }
 .dock nav:has(:nth-child(2)[aria-current])::before,
-.segment:has([value=income][aria-pressed=true])::before { transform: translateX(100%); }
+.segment:has([data-value=income][aria-pressed=true])::before { transform: translateX(100%); }
 .dock nav:has(:nth-child(3)[aria-current])::before { transform: translateX(200%); }
 
-button:not(.record-content), .fields label {
+button:not(.record-content), .tap, .fields label {
   transition: transform var(--duration-pop) var(--spring-snappy);
 }
-button.glass { --press-scale: .9; }
-.dock nav button { --press-scale: .92; }
-button:enabled:active:not(.record-content), .fields label:active {
+button.glass, .tap.glass { --press-scale: .9; }
+.dock nav .tap { --press-scale: .92; }
+button:enabled:active:not(.record-content), .tap:active, .fields label:active {
   transform: scale(var(--press-scale, .94));
   transition: transform var(--duration-press) var(--ease-out);
 }
 .setting-row:active, .record-content:active, .edit-row:active, .form-row:active,
-.stats-row:active, .keyboard button:enabled:active, .record-menu button:active, .template-menu button:active {
+.stats-row:active, .keyboard .tap:active, .record-menu .tap:active, .template-menu .tap:active {
   box-shadow: inset 0 0 0 52px var(--pressed);
 }
 
@@ -326,5 +332,5 @@ button:enabled:active:not(.record-content), .fields label:active {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   body:has(.sheet-layer) :is(#app, .dock) { transform: none; border-radius: 0; }
-  button:enabled:active:not(.record-content), .fields label:active { transform: none; opacity: .7; }
+  button:enabled:active:not(.record-content), .tap:active, .fields label:active { transform: none; opacity: .7; }
 }

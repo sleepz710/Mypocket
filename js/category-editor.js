@@ -1,6 +1,5 @@
 import { data, saveCategory } from './store.js';
 import { icon } from './icons.js';
-import { haptic } from './haptic.js';
 import { openEditor, shake, tile } from './editor.js';
 import { bindReorder } from './reorder.js';
 
@@ -38,7 +37,7 @@ function openNewCategory(kind, done) {
     <div class="icon-grid">${icons.map(key => `<button value="${key}">${icon(key, 22)}</button>`).join('')}</div>
     <h3 class="form-title">颜色</h3>
     <div class="hue-grid">${hues.map(([key, name]) => `<button value="${key}" aria-label="${name}" style="--swatch:var(--ink-${key})"></button>`).join('')}</div>
-    <button class="primary">保存</button>`;
+    <label for="haptic" class="tap primary" role="button">保存</label>`;
   const [group, , iconGrid, , hueGrid, save] = body.children;
   const input = group.querySelector('input');
 
@@ -51,7 +50,6 @@ function openNewCategory(kind, done) {
   iconGrid.onclick = hueGrid.onclick = event => {
     const button = event.target.closest('button');
     if (!button) return;
-    haptic();
     choice[event.currentTarget === iconGrid ? 'icon' : 'hue'] = button.value;
     select();
   };
@@ -60,7 +58,6 @@ function openNewCategory(kind, done) {
     if (!name) return shake(input);
     const order = Math.max(...categoriesOf(kind).map(item => item.order)) + 1;
     saveCategory({ kind, name, ...choice, order, hidden: false });
-    haptic();
     close();
     done();
   };
@@ -70,14 +67,14 @@ function openNewCategory(kind, done) {
 export function openCategories(kind = 'expense') {
   const { body } = openEditor('分类管理');
   body.innerHTML = `
-    <div class="segment" role="group" aria-label="类型"><button value="expense">支出</button><button value="income">收入</button></div>
+    <div class="segment" role="group" aria-label="类型"><label for="haptic" class="tap" data-value="expense" role="button">支出</label><label for="haptic" class="tap" data-value="income" role="button">收入</label></div>
     <div class="edit-list"></div>
     <p class="form-note">关掉的分类不出现在记一笔里，以前的账照常显示。点名称可以改名，按住右边拖动调整顺序。</p>
     <button class="primary">新建分类</button>`;
   const [segment, list, , create] = body.children;
 
   function render() {
-    for (const button of segment.children) button.setAttribute('aria-pressed', button.value === kind);
+    for (const button of segment.children) button.setAttribute('aria-pressed', button.dataset.value === kind);
     list.innerHTML = categoriesOf(kind).map(category => `
       <div class="edit-row" data-id="${category.id}">
         ${tile(category)}<button class="edit-name"></button>
@@ -88,17 +85,15 @@ export function openCategories(kind = 'expense') {
   }
 
   segment.onclick = event => {
-    const button = event.target.closest('button');
-    if (!button || button.value === kind) return;
-    haptic();
-    kind = button.value;
+    const button = event.target.closest('.tap');
+    if (!button || button.dataset.value === kind) return;
+    kind = button.dataset.value;
     render();
   };
   list.onclick = event => {
     const button = event.target.closest('button');
     if (!button) return;
     const category = find(button.closest('[data-id]').dataset.id);
-    haptic();
     rename(category);
     render();
   };
@@ -109,7 +104,6 @@ export function openCategories(kind = 'expense') {
     ids.forEach((id, order) => {
       if (find(id).order !== order) saveCategory({ id, order });
     });
-    haptic();
     render();
   });
   create.onclick = () => openNewCategory(kind, render);
