@@ -10,7 +10,7 @@ export function onMonthChange(listener) {
   return () => listeners.delete(listener);
 }
 
-function shiftMonth(offset) {
+export function shiftMonth(offset) {
   const [year, number] = month.split('-').map(Number);
   const next = today(new Date(year, number - 1 + offset, 1)).slice(0, 7);
   if (next > today().slice(0, 7)) return;

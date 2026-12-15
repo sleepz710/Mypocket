@@ -56,6 +56,7 @@ export function defaultSettings() {
     monthlyBudget: 0,
     theme: 'iris',
     appearance: 'system',
+    detailsView: 'list',
     openEntryOnLaunch: true,
     hideAmountsOnLaunch: false,
     backupReminderDays: 7,
