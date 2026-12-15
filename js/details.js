@@ -8,6 +8,7 @@ import { summarizeMonth } from './summary.js';
 import { mountReminder } from './reminder.js';
 import { recordRow } from './record-row.js';
 import { openSearch } from './search.js';
+import { mountCalendar } from './calendar.js';
 
 function budgetMarkup(budget) {
   if (!budget) return '<button class="set-budget">设置月预算</button>';
@@ -75,12 +76,15 @@ export function mountDetails(page) {
   page.innerHTML = `
     <header class="details-header">
       <h1 class="large-title">明细</h1><div></div>
+      <button class="glass view-toggle"></button>
       <button class="glass" aria-label="搜索">${icon('search', 19, 2.2)}</button>
     </header>
     <div class="backup-reminder" hidden></div>
     <div class="detail-summary"></div>
+    <div class="calendar" hidden></div>
     <div class="day-list"></div>`;
-  const [header, reminder, card, list] = page.children;
+  const [header, reminder, card, calendar, list] = page.children;
+  const renderCalendar = mountCalendar(header.querySelector('.view-toggle'), calendar, list);
   header.lastElementChild.onclick = openSearch;
   const renderReminder = mountReminder(reminder);
   const resetActions = bindRecordActions(list);
@@ -93,7 +97,8 @@ export function mountDetails(page) {
     renderMonth(date);
     renderReminder();
     card.innerHTML = summaryMarkup(summary);
-    renderDays(list, summary.days, now);
+    renderCalendar(summary.days, date);
+    if (calendar.hidden) renderDays(list, summary.days, now);
   }
 
   card.onclick = event => {
