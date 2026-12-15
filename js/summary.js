@@ -96,6 +96,30 @@ function composition(amounts, total) {
   return { rows, count };
 }
 
+// 圆头各占半个线宽，极小分类至少留一个圆点，剩余弧长按金额分配。
+export function ringArcs(rows) {
+  const radius = 57;
+  const gap = 2 * Math.asin((18 + 2) / (2 * radius)) * radius;
+  const point = distance => `${66 + radius * Math.sin(distance / radius)} ${66 - radius * Math.cos(distance / radius)}`;
+  let remaining = 2 * Math.PI * radius;
+  let total = rows.reduce((sum, row) => sum + row.amount, 0);
+  const lengths = new Map();
+  for (const row of [...rows].sort((a, b) => a.amount - b.amount)) {
+    const length = Math.max(gap + .01, remaining * row.amount / total);
+    remaining -= length;
+    total -= row.amount;
+    lengths.set(row, length);
+  }
+  let start = gap / 2;
+  return rows.map(row => {
+    const end = start + lengths.get(row) - gap;
+    const large = end - start > Math.PI * radius ? 1 : 0;
+    const path = `M${point(start)} A57 57 0 ${large} 1 ${point(end)}`;
+    start = end + gap;
+    return path;
+  });
+}
+
 export function chartScale(peak) {
   const target = Math.max(100, peak / 4);
   const unit = 10 ** Math.floor(Math.log10(target));
@@ -108,27 +132,42 @@ export function chartScale(peak) {
 export function summarizeStats(records, month, kind, today) {
   const { year, number, length, current, elapsed } = monthPeriod(month, today);
   const previous = localDate(new Date(year, number - 1, 0)).slice(0, 7);
-  const daily = Array(length).fill(0);
+  return periodStats(records, kind, month, previous, today, length, elapsed, current);
+}
+
+export function summarizeYear(records, year, kind, today) {
+  const current = String(year) === today.slice(0, 4);
+  const elapsed = current ? Number(today.slice(5, 7)) : 12;
+  return periodStats(records, kind, String(year), String(year - 1), today, 12, elapsed, current);
+}
+
+function periodStats(records, kind, period, previous, today, length, elapsed, current) {
+  const annual = period.length === 4;
+  const values = Array(length).fill(0);
+  const cutoff = today.slice(period.length);
+  let toDate = 0;
   const amounts = new Map();
   let baseline = 0;
   for (const record of records) {
     if (record.deleted || (record.kind === 'income') !== (kind === 'income')) continue;
     const { date, categoryId } = record;
-    if (date.startsWith(month)) {
+    if (date.startsWith(period)) {
+      if (annual && date > today) continue;
       const amount = signedAmount(record);
-      daily[Number(date.slice(8)) - 1] += amount;
+      const index = Number(date.slice(period.length + 1, period.length + 3)) - 1;
+      values[index] += amount;
+      if (date <= today) toDate += amount;
       amounts.set(categoryId, (amounts.get(categoryId) ?? 0) + amount);
-    } else if (date.startsWith(previous) && (!current || Number(date.slice(8)) <= elapsed)) {
+    } else if (date.startsWith(previous) && (!current || date.slice(period.length) <= cutoff)) {
       baseline += signedAmount(record);
     }
   }
-  const total = daily.reduce((sum, amount) => sum + amount, 0);
-  const toDate = daily.slice(0, elapsed).reduce((sum, amount) => sum + amount, 0);
+  const total = values.reduce((sum, amount) => sum + amount, 0);
   const average = Math.round(total / elapsed);
-  const peak = Math.max(...daily.slice(0, elapsed));
+  const peak = Math.max(...values.slice(0, elapsed));
   return {
-    total, average, daily, elapsed, current, hasData: amounts.size > 0,
-    selected: current ? elapsed : daily.indexOf(peak) + 1,
+    total, average, [annual ? 'monthly' : 'daily']: values, elapsed, current, hasData: amounts.size > 0,
+    selected: current ? elapsed : values.indexOf(peak) + 1,
     change: baseline === 0 ? null : (toDate - baseline) / Math.abs(baseline),
     scale: chartScale(Math.max(peak, average)),
     ...composition(amounts, total),
