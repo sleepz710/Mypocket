@@ -22,12 +22,10 @@ function bindDrag(panel, close) {
     const dx = touch.clientX - drag.x;
     const dy = touch.clientY - drag.y;
     if (drag.active === null) {
-      // 留一点余量，快速点键盘时手指的轻微移动不会带动面板。
-      if (Math.hypot(dx, dy) < 8) return;
+      // 必须在第一次移动时决定：iOS 一旦开始自己的平移，这次触摸就再也拦不下来。
       // 横滑、上推、内容还能往上滚的，都交给浏览器。
       drag.active = dy > 0 && dy >= Math.abs(dx) && !scrolledDown(event.target, panel);
       if (!drag.active) return;
-      drag.y = touch.clientY;
       drag.offset = new DOMMatrix(getComputedStyle(panel).transform).m42;
       panel.style.transition = 'none';
     }
@@ -36,7 +34,8 @@ function bindDrag(panel, close) {
     const { samples } = drag;
     samples.push({ y: touch.clientY, time: event.timeStamp });
     while (samples.length > 2 && event.timeStamp - samples[1].time >= 70) samples.shift();
-    panel.style.transform = `translateY(${Math.max(0, drag.offset + touch.clientY - drag.y)}px)`;
+    // 前 8px 不动，快速点键盘时手指的轻微移动不会带动面板。
+    panel.style.transform = `translateY(${drag.offset + Math.max(0, dy - 8)}px)`;
   }, { passive: false });
 
   function release(event) {

@@ -245,6 +245,10 @@ body:has(.sheet-layer.shown) :is(#app, .dock) {
   cursor: grab;
 }
 
+/* 不需要滚动的区域直接关掉浏览器平移，下拉一定交给拖动关闭。 */
+.sheet header, .entry :is(.readout, .entry-actions, .fields > label, .keyboard) { touch-action: none; }
+.entry .templates { touch-action: pan-x; }
+
 .grabber::before {
   content: '';
   display: block;
